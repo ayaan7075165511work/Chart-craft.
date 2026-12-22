@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Academy</title>
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#111827; --panel2:#0f1622; --border:#1f2937;
+    --text:#e5e7eb; --muted:#9ca3af; --green:#22c55e; --red:#ef4444;
+    --accent:#38bdf8; --accent2:#a78bfa; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(1200px 600px at 20% -10%,#12203a 0%,var(--bg) 55%);
+    color:var(--text);line-height:1.6;min-height:100vh}
+  a{color:inherit;text-decoration:none}
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+    background:rgba(11,15,23,.75);border-bottom:1px solid var(--border)}
+  .nav{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;cursor:pointer}
+  .logo .dot{width:12px;height:12px;border-radius:50%;
+    background:linear-gradient(135deg,var(--green),var(--accent));
+    box-shadow:0 0 12px rgba(56,189,248,.7)}
+  .nav .spacer{flex:1}
+  .pill{font-size:.72rem;padding:5px 12px;border-radius:999px;
+    border:1px solid var(--border);color:var(--muted);background:var(--panel2)}
+  .back-btn{font-size:.8rem;padding:7px 14px;border-radius:999px;
+    border:1px solid var(--border);color:var(--muted);background:var(--panel2);
+    transition:.2s;cursor:pointer;display:none}
+  .back-btn:hover{color:var(--text);border-color:var(--accent)}
+  .page{display:none}.page.active{display:block}
+  .hero{max-width:1200px;margin:0 auto;padding:56px 20px 20px;text-align:center}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-1px;
+    background:linear-gradient(90deg,#fff,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);max-width:620px;margin:14px auto 0;font-size:1rem}
+  .stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+    padding:12px 22px;text-align:center;min-width:110px}
+  .stat b{display:block;font-size:1.4rem;color:var(--accent)}
+  .stat span{font-size:.72rem;color:var(--muted)}
+  .grid{max-width:1200px;margin:34px auto 30px;padding:0 20px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .section-card{background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--border);border-radius:var(--radius);padding:20px;
+    transition:.25s;position:relative;overflow:hidden;display:block;cursor:pointer}
+  .section-card:hover{transform:translateY(-4px);border-color:rgba(56,189,248,.5);
+    box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  .section-card .top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .section-card .icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+    font-size:1.3rem;background:#0b1424;border:1px solid var(--border);flex:0 0 auto}
+  .section-card h3{font-size:1.02rem;font-weight:700}
+  .section-card p{font-size:.82rem;color:var(--muted);margin-bottom:12px}
+  .section-card .go{font-size:.78rem;color:var(--accent);font-weight:600;
+    display:flex;align-items:center;gap:6px}
+  .section-card .badge{position:absolute;top:14px;right:14px;font-size:.62rem;font-weight:700;
+    letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+  .badge.live{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+  .badge.soon{background:rgba(156,163,175,.1);color:var(--muted);border:1px solid var(--border)}
+  .section-card.disabled{opacity:.55;pointer-events:none;cursor:default}
+  .tools-strip{max-width:1200px;margin:0 auto 60px;padding:0 20px}
+  .tools-strip-inner{background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .tools-strip-inner .lbl{font-size:.85rem;font-weight:700;display:flex;align-items:center;gap:8px}
+  .tools-strip-inner .lbl .ic{width:34px;height:34px;border-radius:10px;display:grid;
+    place-items:center;background:#0b1424;border:1px solid var(--border);font-size:1rem}
+  .tools-strip-inner .spacer{flex:1}
+  .tool-chip{font-size:.78rem;padding:9px 16px;border-radius:999px;cursor:pointer;
+    background:#0b1424;border:1px solid var(--border);color:var(--text);font-family:inherit;
+    transition:.2s;display:flex;align-items:center;gap:7px}
+  .tool-chip:hover{border-color:#ec4899;color:#f472b6;transform:translateY(-2px)}
+  .hero2{max-width:1200px;margin:0 auto;padding:44px 20px 16px;text-align:center}
+  .hero2 h1{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-.5px;
+    background:linear-gradient(90deg,#fff,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero2 p{color:var(--muted);max-width:640px;margin:12px auto 0;font-size:.96rem}
+  .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .chip{font-size:.78rem;padding:7px 14px;border-radius:999px;background:var(--panel);
+    border:1px solid var(--border);color:var(--muted)}
+  .chip b{color:var(--text)}
+  .tree{max-width:1200px;margin:26px auto;padding:0 20px;
+    display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:820px){.tree{grid-template-columns:1fr}}
+  .tree.single{grid-template-columns:1fr;max-width:700px}
+  .tree.two{grid-template-columns:1fr 1fr;max-width:800px}
+  .tree.three{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:900px}
+  .tree.four{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:1100px}
+  .folder-card{background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+  .folder-card.bull{border-top:3px solid var(--green)}
+  .folder-card.bear{border-top:3px solid var(--red)}
+  .folder-card.smc{border-top:3px solid var(--accent2)}
+  .folder-card.ict{border-top:3px solid var(--accent)}
+  .folder-card.liq{border-top:3px solid #f59e0b}
+  .folder-card.trend{border-top:3px solid #14b8a6}
+  .folder-card.tool{border-top:3px solid #ec4899}
+  .folder-card.sd{border-top:3px solid #f97316}
+  .folder-card.sr{border-top:3px solid #a855f7}
+  .folder-card.sess{border-top:3px solid #0ea5e9}
+  .folder-card.algo{border-top:3px solid #eab308}
+  .folder-card.risk{border-top:3px solid #e11d48}
+  .folder-card.strat{border-top:3px solid #10b981}
+  .folder-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .folder-head h2{font-size:1rem;font-weight:700}
+  .folder-head .count{margin-left:auto;font-size:.72rem;color:var(--muted);
+    border:1px solid var(--border);border-radius:999px;padding:2px 10px}
+  .subhead{font-size:.72rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+    color:var(--muted);margin:12px 0 6px}
+  .tree ul{list-style:none}
+  .tree li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;
+    font-size:.86rem;color:var(--muted);transition:.2s}
+  .tree li:hover{background:rgba(56,189,248,.07);color:var(--text)}
+  .tree li .num{width:22px;height:22px;border-radius:6px;flex:0 0 auto;display:grid;
+    place-items:center;font-size:.7rem;font-weight:700;background:#0b1424;
+    border:1px solid var(--border);color:var(--accent)}
+  .bull .tree li .num{color:var(--green)}
+  .bear .tree li .num{color:var(--red)}
+  .smc .tree li .num{color:var(--accent2)}
+  .ict .tree li .num{color:var(--accent)}
+  .liq .tree li .num{color:#f59e0b}
+  .trend .tree li .num{color:#14b8a6}
+  .tool .tree li .num{color:#ec4899}
+  .sd .tree li .num{color:#f97316}
+  .sr .tree li .num{color:#a855f7}
+  .sess .tree li .num{color:#0ea5e9}
+  .algo .tree li .num{color:#eab308}
+  .risk .tree li .num{color:#e11d48}
+  .strat .tree li .num{color:#10b981}
+  .tree li a{flex:1}
+  .section-title{max-width:1200px;margin:40px auto 6px;padding:0 20px;
+    display:flex;align-items:center;gap:12px}
+  .section-title h2{font-size:1.25rem;font-weight:800}
+  .section-title .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+  .p-grid{max-width:1200px;margin:0 auto;padding:14px 20px 50px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--border);border-radius:var(--radius);padding:18px;
+    transition:.25s;position:relative;overflow:hidden}
+  .card:hover{transform:translateY(-3px);border-color:rgba(56,189,248,.45);
+    box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  .card.bull::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--green)}
+  .card.bear::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--red)}
+  .card.smc::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent2)}
+  .card.ict::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent)}
+  .card.liq::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#f59e0b}
+  .card.trend::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#14b8a6}
+  .card.tool::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#ec4899}
+  .card.sd::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#f97316}
+  .card.sr::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#a855f7}
+  .card.sess::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#0ea5e9}
+  .card.algo::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#eab308}
+  .card.risk::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#e11d48}
+  .card.strat::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#10b981}
+  .card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .card-top .num{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+    font-size:.72rem;font-weight:800;flex:0 0 auto;background:#0b1424;
+    border:1px solid var(--border);color:var(--accent)}
+  .card.bull .card-top .num{color:var(--green)}
+  .card.bear .card-top .num{color:var(--red)}
+  .card.smc .card-top .num{color:var(--accent2)}
+  .card.ict .card-top .num{color:var(--accent)}
+  .card.liq .card-top .num{color:#f59e0b}
+  .card.trend .card-top .num{color:#14b8a6}
+  .card.tool .card-top .num{color:#ec4899}
+  .card.sd .card-top .num{color:#f97316}
+  .card.sr .card-top .num{color:#a855f7}
+  .card.sess .card-top .num{color:#0ea5e9}
+  .card.algo .card-top .num{color:#eab308}
+  .card.risk .card-top .num{color:#e11d48}
+  .card.strat .card-top .num{color:#10b981}
+  .card-top h3{font-size:1rem;font-weight:700}
+  .tag{margin-left:auto;font-size:.64rem;font-weight:700;letter-spacing:.5px;
+    padding:3px 9px;border-radius:999px;text-transform:uppercase}
+  .tag.bull{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+  .tag.bear{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+  .tag.smc{background:rgba(167,139,250,.12);color:var(--accent2);border:1px solid rgba(167,139,250,.3)}
+  .tag.ict{background:rgba(56,189,248,.12);color:var(--accent);border:1px solid rgba(56,189,248,.3)}
+  .tag.liq{background:rgba(245,158,11,.12);color:#f59e0b;border:1px solid rgba(245,158,11,.3)}
+  .tag.trend{background:rgba(20,184,166,.12);color:#14b8a6;border:1px solid rgba(20,184,166,.3)}
+  .tag.tool{background:rgba(236,72,153,.12);color:#ec4899;border:1px solid rgba(236,72,153,.3)}
+  .tag.sd{background:rgba(249,115,22,.12);color:#f97316;border:1px solid rgba(249,115,22,.3)}
+  .tag.sr{background:rgba(168,85,247,.12);color:#a855f7;border:1px solid rgba(168,85,247,.3)}
+  .tag.sess{background:rgba(14,165,233,.12);color:#0ea5e9;border:1px solid rgba(14,165,233,.3)}
+  .tag.algo{background:rgba(234,179,8,.12);color:#eab308;border:1px solid rgba(234,179,8,.3)}
+  .tag.risk{background:rgba(225,29,72,.12);color:#e11d48;border:1px solid rgba(225,29,72,.3)}
+  .tag.strat{background:rgba(16,185,129,.12);color:#10b981;border:1px solid rgba(16,185,129,.3)}
+  .type-tag{font-size:.64rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+    padding:3px 9px;border-radius:999px;background:#0b1424;border:1px solid var(--border);
+    color:var(--muted)}
+  .card p{font-size:.85rem;color:var(--muted)}
+  .bullets{font-size:.82rem;color:var(--muted);margin:8px 0 0 16px}
+  .bullets li{margin-bottom:4px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .mini{font-size:.7rem;padding:4px 9px;border-radius:8px;background:#0b1424;
+    border:1px solid var(--border);color:var(--muted)}
+  .mini b{color:var(--text)}
+  .candle-box{height:78px;display:flex;align-items:center;justify-content:center;
+    background:#0a0f18;border:1px solid var(--border);border-radius:10px;margin-bottom:12px}
+  .candle{position:relative;display:flex;flex-direction:column;align-items:center}
+  .wick{width:2px;background:var(--muted);opacity:.7}
+  .body{width:14px;border-radius:2px}
+  .body.g{background:var(--green)}
+  .body.r{background:var(--red)}
+  .pattern-box{height:130px;display:flex;align-items:center;justify-content:center;
+    background:#0a0f18;border:1px solid var(--border);border-radius:10px;
+    margin-bottom:12px;padding:6px}
+  .pattern-box svg{width:100%;height:100%;display:block}
+  .time-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.78rem}
+  .time-table th,.time-table td{border:1px solid var(--border);padding:7px 9px;text-align:left}
+  .time-table th{background:#0b1424;color:var(--accent);font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px}
+  .time-table td{color:var(--muted)}
+  .time-table td b{color:var(--text)}
+  .dst-pill{display:inline-block;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:4px}
+  .dst-pill.summer{background:rgba(234,179,8,.15);color:#eab308;border:1px solid rgba(234,179,8,.3)}
+  .dst-pill.winter{background:rgba(56,189,248,.15);color:var(--accent);border:1px solid rgba(56,189,248,.3)}
+  .tool-wrap{max-width:1200px;margin:0 auto;padding:0 20px 60px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+  .tool-box{background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative}
+  .tool-box:hover{border-color:rgba(236,72,153,.45);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  .tool-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .tool-head .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+    font-size:1.1rem;background:#0b1424;border:1px solid var(--border)}
+  .tool-head h3{font-size:1.02rem;font-weight:700}
+  .calc-display{background:#060a12;border:1px solid var(--border);border-radius:10px;
+    padding:14px;margin-bottom:12px;text-align:right}
+  .calc-expr{font-size:.78rem;color:var(--muted);min-height:18px;word-break:break-all}
+  .calc-result{font-size:1.8rem;font-weight:800;color:var(--text);word-break:break-all}
+  .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .calc-btn{background:#0b1424;border:1px solid var(--border);color:var(--text);
+    border-radius:10px;padding:14px 0;font-size:1.05rem;font-weight:600;cursor:pointer;
+    transition:.15s;font-family:inherit}
+  .calc-btn:hover{background:#132033;border-color:var(--accent)}
+  .calc-btn.op{color:var(--accent)}
+  .calc-btn.eq{background:linear-gradient(135deg,var(--green),#16a34a);color:#fff;border:none}
+  .calc-btn.eq:hover{filter:brightness(1.1)}
+  .calc-btn.clr{color:var(--red)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:5px}
+  .field input,.field select{width:100%;background:#060a12;border:1px solid var(--border);
+    color:var(--text);border-radius:9px;padding:10px 12px;font-size:.95rem;font-family:inherit;outline:none}
+  .field input:focus,.field select:focus{border-color:var(--accent)}
+  .calc-out{background:#060a12;border:1px solid var(--border);border-radius:10px;
+    padding:12px 14px;margin-top:8px}
+  .calc-out .lab{font-size:.74rem;color:var(--muted)}
+  .calc-out .val{font-size:1.3rem;font-weight:800;color:var(--green)}
+  .calc-out .val.red{color:var(--red)}
+  .calc-out .val.accent{color:var(--accent)}
+  .btn-accent{width:100%;background:linear-gradient(135deg,var(--accent),#0284c7);
+    border:none;color:#fff;border-radius:10px;padding:11px;font-size:.9rem;font-weight:700;
+    cursor:pointer;margin-top:6px;font-family:inherit;transition:.2s}
+  .btn-accent:hover{filter:brightness(1.1)}
+  .tool-note{font-size:.72rem;color:var(--muted);margin-top:10px;line-height:1.5}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .tab{font-size:.78rem;padding:7px 14px;border-radius:999px;border:1px solid var(--border);
+    background:#0b1424;color:var(--muted);cursor:pointer;font-family:inherit;transition:.2s}
+  .tab.active{background:rgba(56,189,248,.12);color:var(--accent);border-color:var(--accent)}
+  footer{border-top:1px solid var(--border);padding:26px 20px;text-align:center;
+    font-size:.78rem;color:var(--muted)}
+  footer .disc{max-width:760px;margin:0 auto 10px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo" onclick="showPage('home')"><span class="dot"></span> Trading Academy</div>
+    <div class="spacer"></div>
+    <button class="back-btn" id="backBtn" onclick="showPage('home')">← Back to Home</button>
+    <span class="pill" id="navPill">Home</span>
+  </div>
+</header>
+
+<!-- ============ HOME ============ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <h1>Learn Trading the Right Way</h1>
+    <p>The complete community library — every concept from candlesticks to ICT, plus strategies, risk management and tools.</p>
+    <div class="stats">
+      <div class="stat"><b>12</b><span>Sections</span></div>
+      <div class="stat"><b>12</b><span>Live Now</span></div>
+      <div class="stat"><b>65+</b><span>Topics</span></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="section-card" onclick="showPage('candlestick')"><span class="badge live">Live</span><div class="top"><span class="icon">🕯️</span><h3>Candlestick Patterns</h3></div><p>14 bullish &amp; bearish candles — doji, hammer, engulfing and more.</p><span class="go">Open →</span></div>
+    <div class="section-card" onclick="showPage('chart')"><span class="badge live">Live</span><div class="top"><span class="icon">📊</span><h3>Chart Patterns</h3></div><p>16 patterns — flags, triangles, cup &amp; handle, H&amp;S, wedges.</p><span class="go">Open →</span></div>
+    <div class="section-card" onclick="showPage('smc')"><span class="badge live">Live</span><div class="top"><span class="icon">🧠</span><h3>Smart Money Concepts</h3></div><p>BOS, CHoCH, FVG, Order Blocks — follow the smart money.</p><span class="go">Open →</span></div>
+    <div class="section-card" onclick="showPage('ict')"><span class="badge live">Live</span><div class="top"><span class="icon">⚡</span><h3>ICT Concepts</h3></div><p>Killzones, Judas, Power of 3, OTE, Silver Bullet.</p><span class="go">Open →</span></div>
+    <div class="section-card" onclick="showPage('liquidity')"><span class="badge live">Live</span><div class="top"><span class="icon">💧</span><h3>Liquidity</h3></div><p>Sweeps, runs and pools — where stops get hunted.</p><span class="go">Open →</span></div>
+    <div class="section-card" onclick="showPage('trendline')"><span class="badge live">Live</span><div class="top"><span class="icon">📏</span><h3>Trendline</h3></div><p>Bullish and bearish trendlines — dynamic S/R.</p><span class="go">Open →</span></div>
+    <div class="section-card" onclick="showPage('supplydemand')"><span class="badge live">Live</span><div class="top"><span class="icon">⚖️</span><h3>Supply &amp; Demand</h3></div><p>Supply zones where sellers wait, demand zones where buyers step in.</p><span class="go">Open →</span></div>
+    <div class="section-card" onclick="showPage('supportresistance')"><span class="badge live">Live</span><div class="top"><span class="icon">📐</span><h3>Support &amp; Resistance</h3></div><p>Key price levels — floors, ceilings and flips.</p><span class="go">Open →</span></div>
+    <div class="section-card" onclick="showPage('sessiontiming')"><span class="badge live">Live</span><div class="top"><span class="icon">🕐</span><h3>Session Timing</h3></div><p>Asia, London &amp; NY — with Summer/Winter timings in IST.</p><span class="go">Open →</span></div>
+    <div class="section-card" onclick="showPage('sessionalgo')"><span class="badge live">Live</span><div class="top"><span class="icon">🔄</span><h3>Session Algorithm</h3></div><p>How each session behaves: range → manipulation → distribution.</p><span class="go">Open →</span></div>
+    <div class="section-card" onclick="showPage('riskmanagement')"><span class="badge live">Live</span><div class="top"><span class="icon">🛡️</span><h3>Risk Management</h3></div><p>Risk per trade, RRR, lot size + emotions &amp; discipline.</p><span class="go">Open →</span></div>
+    <div class="section-card" onclick="showPage('strategies')"><span class="badge live">Live</span><div class="top"><span class="icon">🎯</span><h3>Personal Strategies</h3></div><p>7 complete strategies — from sweeps to EMA to SMC.</p><span class="go">Open →</span></div>
+    <div class="section-card" onclick="showPage('tools')"><span class="badge live">Live</span><div class="top"><span class="icon">🧮</span><h3>Tools &amp; Calculators</h3></div><p>Standard, percentage and tax calculators — live.</p><span class="go">Open →</span></div>
+    <div class="section-card disabled"><span class="badge soon">Soon</span><div class="top"><span class="icon">🔍</span><h3>Market Analyzer</h3></div><p>Detect liquidity areas, S/R and session timing.</p><span class="go">Coming soon</span></div>
+    <div class="section-card disabled"><span class="badge soon">Soon</span><div class="top"><span class="icon">🌍</span><h3>Markets</h3></div><p>Forex, crypto, commodities and global stocks.</p><span class="go">Coming soon</span></div>
+    <div class="section-card disabled"><span class="badge soon">Soon</span><div class="top"><span class="icon">🇮🇳</span><h3>India Crypto Guide</h3></div><p>CoinDCX INR→crypto, wallet, withdrawal, tax.</p><span class="go">Coming soon</span></div>
+  </div>
+
+  <div class="tools-strip">
+    <div class="tools-strip-inner">
+      <div class="lbl"><span class="ic">🧮</span> Quick Tools</div>
+      <div class="spacer"></div>
+      <button class="tool-chip" onclick="showPage('tools')">🧮 Standard Calculator</button>
+      <button class="tool-chip" onclick="showPage('tools')">％ Percentage Calculator</button>
+      <button class="tool-chip" onclick="showPage('tools')">🇮🇳 Tax Calculator</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CANDLESTICK ============ -->
+<div class="page" id="page-candlestick">
+  <section class="hero2"><h1>Candlestick Patterns</h1><p>Every candle tells a story — learn to read bullish and bearish pressure.</p>
+    <div class="chips"><span class="chip"><b>7</b> Bullish</span><span class="chip"><b>7</b> Bearish</span><span class="chip"><b>14</b> Patterns</span></div></section>
+  <div class="tree">
+    <div class="folder-card bull"><div class="folder-head"><span>📈</span><h2>Bullish</h2><span class="count">7</span></div><ul><li><span class="num">1</span><a href="#c-dragonfly">Dragonfly Doji</a></li><li><span class="num">2</span><a href="#c-hammer">Hammer</a></li><li><span class="num">3</span><a href="#c-bull-engulf">Bullish Engulfing</a></li><li><span class="num">4</span><a href="#c-pinbar">Bullish Pin Bar</a></li><li><span class="num">5</span><a href="#c-tweezer-b">Tweezer Bottom</a></li><li><span class="num">6</span><a href="#c-morning">Morning Star</a></li><li><span class="num">7</span><a href="#c-soldiers">Three White Soldiers</a></li></ul></div>
+    <div class="folder-card bear"><div class="folder-head"><span>📉</span><h2>Bearish</h2><span class="count">7</span></div><ul><li><span class="num">1</span><a href="#c-gravestone">Gravestone Doji</a></li><li><span class="num">2</span><a href="#c-inv-hammer">Inverse Hammer</a></li><li><span class="num">3</span><a href="#c-bear-engulf">Bearish Engulfing</a></li><li><span class="num">4</span><a href="#c-darkcloud">Dark Cloud Cover</a></li><li><span class="num">5</span><a href="#c-tweezer-t">Tweezer Top</a></li><li><span class="num">6</span><a href="#c-evening">Evening Star</a></li><li><span class="num">7</span><a href="#c-crows">Three Black Crows</a></li></ul></div>
+  </div>
+  <div class="p-grid">
+    <article class="card bull" id="c-dragonfly"><div class="card-top"><span class="num">1</span><h3>Dragonfly Doji</h3><span class="tag bull">Bullish</span></div><div class="candle-box"><div class="candle"><div class="wick" style="height:6px"></div><div class="body g" style="height:5px"></div><div class="wick" style="height:44px"></div></div></div><p>Long lower wick doji — sellers rejected at support.</p><ul class="bullets"><li>Long lower shadow</li><li>Body at top</li><li>Best at support</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bull" id="c-hammer"><div class="card-top"><span class="num">2</span><h3>Hammer</h3><span class="tag bull">Bullish</span></div><div class="candle-box"><div class="candle"><div class="wick" style="height:6px"></div><div class="body g" style="height:16px"></div><div class="wick" style="height:34px"></div></div></div><p>Small body top, long lower wick — buyers took control.</p><ul class="bullets"><li>Lower wick 2× body</li><li>No upper wick</li><li>Green confirmation</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bull" id="c-bull-engulf"><div class="card-top"><span class="num">3</span><h3>Bullish Engulfing</h3><span class="tag bull">Bullish</span></div><div class="candle-box"><div class="candle" style="flex-direction:row;align-items:center;gap:10px"><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:8px"></div><div class="body r" style="height:18px"></div><div class="wick" style="height:8px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:6px"></div><div class="body g" style="height:32px"></div><div class="wick" style="height:6px"></div></div></div></div><p>Green candle engulfs previous red — buyers overpowered.</p><ul class="bullets"><li>Green engulfs red</li><li>Best at support</li><li>Volume confirms</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★★★</span></div></article>
+    <article class="card bull" id="c-pinbar"><div class="card-top"><span class="num">4</span><h3>Bullish Pin Bar</h3><span class="tag bull">Bullish</span></div><div class="candle-box"><div class="candle"><div class="wick" style="height:4px"></div><div class="body g" style="height:12px"></div><div class="wick" style="height:40px"></div></div></div><p>Long lower wick rejection — classic reversal candle.</p><ul class="bullets"><li>Wick ≥ 2/3 range</li><li>Body small</li><li>Common at sweeps</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bull" id="c-tweezer-b"><div class="card-top"><span class="num">5</span><h3>Tweezer Bottom</h3><span class="tag bull">Bullish</span></div><div class="candle-box"><div class="candle" style="flex-direction:row;align-items:flex-end;gap:8px"><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:6px"></div><div class="body r" style="height:20px"></div><div class="wick" style="height:14px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:6px"></div><div class="body g" style="height:20px"></div><div class="wick" style="height:14px"></div></div></div></div><p>Matching lows — sellers failed twice at same level.</p><ul class="bullets"><li>Equal lows</li><li>2nd candle bullish</li><li>Strong at round numbers</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★</span></div></article>
+    <article class="card bull" id="c-morning"><div class="card-top"><span class="num">6</span><h3>Morning Star</h3><span class="tag bull">Bullish</span></div><div class="candle-box"><div class="candle" style="flex-direction:row;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:4px"></div><div class="body r" style="height:24px"></div><div class="wick" style="height:4px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:4px"></div><div class="body g" style="height:6px"></div><div class="wick" style="height:10px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:4px"></div><div class="body g" style="height:22px"></div><div class="wick" style="height:4px"></div></div></div></div><p>3-candle reversal — red, star, big green.</p><ul class="bullets"><li>3 candles</li><li>Middle = star</li><li>3rd closes into 1st</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★★★</span></div></article>
+    <article class="card bull" id="c-soldiers"><div class="card-top"><span class="num">7</span><h3>Three White Soldiers</h3><span class="tag bull">Bullish</span></div><div class="candle-box"><div class="candle" style="flex-direction:row;align-items:flex-end;gap:6px"><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:4px"></div><div class="body g" style="height:16px"></div><div class="wick" style="height:4px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:4px"></div><div class="body g" style="height:20px"></div><div class="wick" style="height:4px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:4px"></div><div class="body g" style="height:24px"></div><div class="wick" style="height:4px"></div></div></div></div><p>3 rising green candles — sustained buying.</p><ul class="bullets"><li>3 green candles</li><li>Higher closes</li><li>Small wicks</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bear" id="c-gravestone"><div class="card-top"><span class="num">1</span><h3>Gravestone Doji</h3><span class="tag bear">Bearish</span></div><div class="candle-box"><div class="candle"><div class="wick" style="height:44px"></div><div class="body r" style="height:5px"></div><div class="wick" style="height:6px"></div></div></div><p>Long upper wick doji — buyers rejected at resistance.</p><ul class="bullets"><li>Long upper shadow</li><li>Body at bottom</li><li>Best at resistance</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bear" id="c-inv-hammer"><div class="card-top"><span class="num">2</span><h3>Inverse Hammer</h3><span class="tag bear">Bearish</span></div><div class="candle-box"><div class="candle"><div class="wick" style="height:34px"></div><div class="body r" style="height:16px"></div><div class="wick" style="height:6px"></div></div></div><p>Small body bottom, long upper wick — sellers took back control.</p><ul class="bullets"><li>Upper wick 2× body</li><li>No lower wick</li><li>Confirmation needed</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bear" id="c-bear-engulf"><div class="card-top"><span class="num">3</span><h3>Bearish Engulfing</h3><span class="tag bear">Bearish</span></div><div class="candle-box"><div class="candle" style="flex-direction:row;align-items:center;gap:10px"><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:8px"></div><div class="body g" style="height:18px"></div><div class="wick" style="height:8px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:6px"></div><div class="body r" style="height:32px"></div><div class="wick" style="height:6px"></div></div></div></div><p>Red candle engulfs green — sellers overpowered.</p><ul class="bullets"><li>Red engulfs green</li><li>Best at resistance</li><li>Volume confirms</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★★★</span></div></article>
+    <article class="card bear" id="c-darkcloud"><div class="card-top"><span class="num">4</span><h3>Dark Cloud Cover</h3><span class="tag bear">Bearish</span></div><div class="candle-box"><div class="candle" style="flex-direction:row;align-items:center;gap:10px"><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:6px"></div><div class="body g" style="height:26px"></div><div class="wick" style="height:6px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:6px"></div><div class="body r" style="height:22px"></div><div class="wick" style="height:10px"></div></div></div></div><p>Red closes below 50% of previous green — reversal signal.</p><ul class="bullets"><li>Closes below midpoint</li><li>At tops</li><li>Strong with volume</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bear" id="c-tweezer-t"><div class="card-top"><span class="num">5</span><h3>Tweezer Top</h3><span class="tag bear">Bearish</span></div><div class="candle-box"><div class="candle" style="flex-direction:row;align-items:flex-start;gap:8px"><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:14px"></div><div class="body g" style="height:20px"></div><div class="wick" style="height:6px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:14px"></div><div class="body r" style="height:20px"></div><div class="wick" style="height:6px"></div></div></div></div><p>Matching highs — buyers failed twice.</p><ul class="bullets"><li>Equal highs</li><li>2nd candle bearish</li><li>Strong at resistance</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★</span></div></article>
+    <article class="card bear" id="c-evening"><div class="card-top"><span class="num">6</span><h3>Evening Star</h3><span class="tag bear">Bearish</span></div><div class="candle-box"><div class="candle" style="flex-direction:row;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:4px"></div><div class="body g" style="height:24px"></div><div class="wick" style="height:4px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:10px"></div><div class="body r" style="height:6px"></div><div class="wick" style="height:4px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:4px"></div><div class="body r" style="height:22px"></div><div class="wick" style="height:4px"></div></div></div></div><p>3-candle reversal — green, star, big red.</p><ul class="bullets"><li>3 candles</li><li>Middle = star</li><li>3rd closes into 1st</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★★★</span></div></article>
+    <article class="card bear" id="c-crows"><div class="card-top"><span class="num">7</span><h3>Three Black Crows</h3><span class="tag bear">Bearish</span></div><div class="candle-box"><div class="candle" style="flex-direction:row;align-items:flex-start;gap:6px"><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:4px"></div><div class="body r" style="height:16px"></div><div class="wick" style="height:4px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:4px"></div><div class="body r" style="height:20px"></div><div class="wick" style="height:4px"></div></div><div style="display:flex;flex-direction:column;align-items:center"><div class="wick" style="height:4px"></div><div class="body r" style="height:24px"></div><div class="wick" style="height:4px"></div></div></div></div><p>3 falling red candles — sustained selling.</p><ul class="bullets"><li>3 red candles</li><li>Lower closes</li><li>Small wicks</li></ul><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+  </div>
+</div>
+
+<!-- ============ CHART PATTERNS ============ -->
+<div class="page" id="page-chart">
+  <section class="hero2"><h1>Chart Patterns</h1><p>Price structures where continuation and reversals form.</p>
+    <div class="chips"><span class="chip"><b>8</b> Bullish</span><span class="chip"><b>8</b> Bearish</span><span class="chip"><b>16</b> Patterns</span></div></section>
+  <div class="tree">
+    <div class="folder-card bull"><div class="folder-head"><span>📈</span><h2>Bullish</h2><span class="count">8</span></div><ul><li><span class="num">1</span><a href="#p-bull-flag">Bullish Flag</a></li><li><span class="num">2</span><a href="#p-bull-pennant">Bullish Pennant</a></li><li><span class="num">3</span><a href="#p-cup-handle">Cup &amp; Handle</a></li><li><span class="num">4</span><a href="#p-asc-triangle">Ascending Triangle</a></li><li><span class="num">5</span><a href="#p-sym-triangle">Symmetrical Triangle</a></li><li><span class="num">6</span><a href="#p-double-bottom">Double Bottom</a></li><li><span class="num">7</span><a href="#p-inv-hs">Inverse H&amp;S</a></li><li><span class="num">8</span><a href="#p-falling-wedge">Falling Wedge</a></li></ul></div>
+    <div class="folder-card bear"><div class="folder-head"><span>📉</span><h2>Bearish</h2><span class="count">8</span></div><ul><li><span class="num">1</span><a href="#p-bear-flag">Bearish Flag</a></li><li><span class="num">2</span><a href="#p-bear-pennant">Bearish Pennant</a></li><li><span class="num">3</span><a href="#p-inv-cup">Inverse Cup</a></li><li><span class="num">4</span><a href="#p-desc-triangle">Descending Triangle</a></li><li><span class="num">5</span><a href="#p-sym-triangle-2">Symmetrical Triangle</a></li><li><span class="num">6</span><a href="#p-double-top">Double Top</a></li><li><span class="num">7</span><a href="#p-hs">Head &amp; Shoulders</a></li><li><span class="num">8</span><a href="#p-rising-wedge">Rising Wedge</a></li></ul></div>
+  </div>
+  <div class="p-grid">
+    <article class="card bull" id="p-bull-flag"><div class="card-top"><span class="num">1</span><h3>Bullish Flag</h3><span class="type-tag">Continuing</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="20,100 70,35" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><line x1="70" y1="35" x2="150" y2="55" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><line x1="78" y1="48" x2="150" y2="68" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="150,55 175,42 205,20" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polygon points="205,20 193,22 199,32" fill="#22c55e"/></svg></div><p>Sharp rise, pause in small channel, breakout up.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bull" id="p-bull-pennant"><div class="card-top"><span class="num">2</span><h3>Bullish Pennant</h3><span class="type-tag">Continuing</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="20,100 70,35" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><line x1="70" y1="35" x2="160" y2="60" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><line x1="78" y1="65" x2="160" y2="60" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="160,60 190,40 215,15" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polygon points="215,15 203,17 209,27" fill="#22c55e"/></svg></div><p>Sharp rise, tight triangle pause, breakout up.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bull" id="p-cup-handle"><div class="card-top"><span class="num">3</span><h3>Cup &amp; Handle</h3><span class="type-tag">Continuing</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><path d="M 30,40 Q 100,110 170,40" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><line x1="30" y1="40" x2="170" y2="40" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><path d="M 170,40 Q 185,60 200,40" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polyline points="200,40 230,20 255,5" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polygon points="255,5 243,7 249,17" fill="#22c55e"/></svg></div><p>U-bottom + small dip, breakout above rim.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★★</span></div></article>
+    <article class="card bull" id="p-asc-triangle"><div class="card-top"><span class="num">4</span><h3>Ascending Triangle</h3><span class="type-tag">Continuing</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="35" x2="220" y2="35" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><line x1="20" y1="95" x2="220" y2="35" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="200,45 230,30 255,10" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polygon points="255,10 243,12 249,22" fill="#22c55e"/></svg></div><p>Flat resistance + rising support → breakout up.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bull" id="p-sym-triangle"><div class="card-top"><span class="num">5</span><h3>Symmetrical Triangle</h3><span class="type-tag">Continuing</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="25" x2="180" y2="55" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><line x1="20" y1="95" x2="180" y2="55" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="180,55 215,35 245,10" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polygon points="245,10 233,12 239,22" fill="#22c55e"/></svg></div><p>Converging lines — breakout up.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★</span></div></article>
+    <article class="card bull" id="p-double-bottom"><div class="card-top"><span class="num">6</span><h3>Double Bottom</h3><span class="type-tag">Reversal</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="15,30 60,85 100,45 140,85 180,45" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><line x1="40" y1="45" x2="210" y2="45" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="180,45 220,25 250,5" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polygon points="250,5 238,7 244,17" fill="#22c55e"/></svg></div><p>"W" shape — sellers fail twice.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bull" id="p-inv-hs"><div class="card-top"><span class="num">7</span><h3>Inverse Head &amp; Shoulders</h3><span class="type-tag">Reversal</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="15,30 55,70 90,45 130,95 170,45 205,70 240,40" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><line x1="40" y1="50" x2="220" y2="50" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="240,40 265,20 285,5" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polygon points="285,5 273,7 279,17" fill="#22c55e"/></svg></div><p>3 lows, middle lowest — neckline break.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★★</span></div></article>
+    <article class="card bull" id="p-falling-wedge"><div class="card-top"><span class="num">8</span><h3>Falling Wedge</h3><span class="type-tag">Reversal</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="25" x2="180" y2="70" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><line x1="20" y1="55" x2="180" y2="80" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="180,70 215,45 250,15" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polygon points="250,15 238,17 244,27" fill="#22c55e"/></svg></div><p>Downward converging lines — breakout up.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bear" id="p-bear-flag"><div class="card-top"><span class="num">1</span><h3>Bearish Flag</h3><span class="type-tag">Continuing</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="20,20 70,85" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><line x1="70" y1="85" x2="150" y2="65" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><line x1="78" y1="72" x2="150" y2="52" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="150,65 180,80 210,105" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="210,105 198,103 204,93" fill="#ef4444"/></svg></div><p>Sharp drop, small upward channel, breakout down.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bear" id="p-bear-pennant"><div class="card-top"><span class="num">2</span><h3>Bearish Pennant</h3><span class="type-tag">Continuing</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="20,20 70,85" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><line x1="70" y1="85" x2="160" y2="60" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><line x1="78" y1="55" x2="160" y2="60" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="160,60 190,80 215,105" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="215,105 203,103 209,93" fill="#ef4444"/></svg></div><p>Sharp drop, tight triangle, breakout down.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bear" id="p-inv-cup"><div class="card-top"><span class="num">3</span><h3>Inverse Cup</h3><span class="type-tag">Continuing</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><path d="M 30,80 Q 100,10 170,80" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><line x1="30" y1="80" x2="170" y2="80" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><path d="M 170,80 Q 185,60 200,80" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polyline points="200,80 230,95 255,110" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="255,110 243,108 249,98" fill="#ef4444"/></svg></div><p>Upside-down cup, handle, breakdown.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bear" id="p-desc-triangle"><div class="card-top"><span class="num">4</span><h3>Descending Triangle</h3><span class="type-tag">Continuing</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="85" x2="220" y2="85" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><line x1="20" y1="25" x2="220" y2="85" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="200,75 230,90 255,110" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="255,110 243,108 249,98" fill="#ef4444"/></svg></div><p>Flat support + falling resistance → breakdown.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bear" id="p-sym-triangle-2"><div class="card-top"><span class="num">5</span><h3>Symmetrical Triangle</h3><span class="type-tag">Continuing</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="25" x2="180" y2="60" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><line x1="20" y1="95" x2="180" y2="60" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="180,60 215,80 245,105" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="245,105 233,103 239,93" fill="#ef4444"/></svg></div><p>Converging lines in downtrend — break down.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★</span></div></article>
+    <article class="card bear" id="p-double-top"><div class="card-top"><span class="num">6</span><h3>Double Top</h3><span class="type-tag">Reversal</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="15,90 60,35 100,75 140,35 180,75" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><line x1="40" y1="75" x2="210" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="180,75 220,95 250,115" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="250,115 238,113 244,103" fill="#ef4444"/></svg></div><p>"M" shape — buyers fail twice.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+    <article class="card bear" id="p-hs"><div class="card-top"><span class="num">7</span><h3>Head &amp; Shoulders</h3><span class="type-tag">Reversal</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="15,90 55,50 90,75 130,25 170,75 205,50 240,80" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><line x1="40" y1="75" x2="220" y2="75" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="240,80 265,100 285,115" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="285,115 273,113 279,103" fill="#ef4444"/></svg></div><p>3 highs, middle highest — neckline break.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★★</span></div></article>
+    <article class="card bear" id="p-rising-wedge"><div class="card-top"><span class="num">8</span><h3>Rising Wedge</h3><span class="type-tag">Reversal</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="95" x2="180" y2="50" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><line x1="20" y1="65" x2="180" y2="40" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/><polyline points="180,50 215,75 250,105" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="250,105 238,103 244,93" fill="#ef4444"/></svg></div><p>Upward converging lines — break down.</p><div class="row"><span class="mini"><b>Reliability:</b> ★★★★</span></div></article>
+  </div>
+</div>
+
+<!-- ============ SMC ============ -->
+<div class="page" id="page-smc">
+  <section class="hero2"><h1>Smart Money Concepts (SMC)</h1><p>Follow the footprints of institutional traders.</p>
+    <div class="chips"><span class="chip"><b>4</b> Concepts</span><span class="chip"><b>Advanced</b></span></div></section>
+  <div class="tree single"><div class="folder-card smc"><div class="folder-head"><span>🧠</span><h2>SMC — Core Concepts</h2><span class="count">4</span></div><ul><li><span class="num">1</span><a href="#s-bos">Break of Structure (BOS)</a></li><li><span class="num">2</span><a href="#s-choch">Change of Character (CHoCH)</a></li><li><span class="num">3</span><a href="#s-fvg">Fair Value Gap (FVG)</a></li><li><span class="num">4</span><a href="#s-ob">Order Block (OB)</a></li></ul></div></div>
+  <div class="p-grid">
+    <article class="card smc" id="s-bos"><div class="card-top"><span class="num">1</span><h3>Break of Structure</h3><span class="tag smc">SMC</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="15,95 60,55 90,75 140,40 170,60 220,25" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><line x1="60" y1="55" x2="250" y2="55" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/><line x1="220" y1="25" x2="270" y2="10" stroke="#a78bfa" stroke-width="2"/><polygon points="270,10 258,12 264,22" fill="#a78bfa"/><text x="180" y="48" fill="#38bdf8" font-size="11" font-family="Segoe UI">BOS ↑</text></svg></div><p>Break of previous swing high/low — trend continues.</p><ul class="bullets"><li>Uptrend: break swing high</li><li>Downtrend: break swing low</li><li>Confirms continuation</li></ul><div class="row"><span class="mini"><b>Type:</b> Continuation</span></div></article>
+    <article class="card smc" id="s-choch"><div class="card-top"><span class="num">2</span><h3>Change of Character</h3><span class="tag smc">SMC</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="15,95 55,50 85,70 130,30 160,55 200,35 230,85" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><line x1="85" y1="70" x2="240" y2="70" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/><polyline points="230,35 245,95" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="245,95 236,87 250,83" fill="#ef4444"/><text x="150" y="63" fill="#38bdf8" font-size="11" font-family="Segoe UI">last HL</text><text x="245" y="58" fill="#ef4444" font-size="11" font-family="Segoe UI">CHoCH</text></svg></div><p>Break of last higher low (or lower high) — trend flip.</p><ul class="bullets"><li>Uptrend reversal: break last HL</li><li>Downtrend reversal: break last LH</li><li>First reversal signal</li></ul><div class="row"><span class="mini"><b>Type:</b> Reversal</span></div></article>
+    <article class="card smc" id="s-fvg"><div class="card-top"><span class="num">3</span><h3>Fair Value Gap</h3><span class="tag smc">SMC</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="60" y1="30" x2="60" y2="80" stroke="#22c55e" stroke-width="2"/><rect x="52" y="45" width="16" height="30" fill="#22c55e"/><line x1="110" y1="15" x2="110" y2="60" stroke="#22c55e" stroke-width="2"/><rect x="102" y="20" width="16" height="30" fill="#22c55e"/><line x1="160" y1="10" x2="160" y2="50" stroke="#22c55e" stroke-width="2"/><rect x="152" y="15" width="16" height="28" fill="#22c55e"/><rect x="45" y="32" width="130" height="8" fill="#a78bfa" opacity="0.35"/><text x="185" y="40" fill="#a78bfa" font-size="11" font-family="Segoe UI">FVG</text></svg></div><p>3-candle imbalance — price returns to fill it.</p><ul class="bullets"><li>Middle candle = impulse</li><li>Bullish FVG: gap up</li><li>Bearish FVG: gap down</li></ul><div class="row"><span class="mini"><b>Also:</b> Imbalance</span></div></article>
+    <article class="card smc" id="s-ob"><div class="card-top"><span class="num">4</span><h3>Order Block</h3><span class="tag smc">SMC</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="60" y1="60" x2="60" y2="100" stroke="#ef4444" stroke-width="2"/><rect x="52" y="72" width="16" height="22" fill="#ef4444"/><line x1="105" y1="20" x2="105" y2="90" stroke="#22c55e" stroke-width="2"/><rect x="97" y="25" width="16" height="55" fill="#22c55e"/><polyline points="140,30 180,15 220,5" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><rect x="45" y="65" width="80" height="32" fill="#a78bfa" opacity="0.28"/><text x="130" y="85" fill="#a78bfa" font-size="11" font-family="Segoe UI">Order Block</text></svg></div><p>Last opposite candle before strong move — big order zone.</p><ul class="bullets"><li>Bullish OB: last red before big green</li><li>Bearish OB: last green before big red</li><li>Price returns to mitigate</li></ul><div class="row"><span class="mini"><b>Use:</b> Entry zone</span></div></article>
+  </div>
+</div>
+
+<!-- ============ ICT ============ -->
+<div class="page" id="page-ict">
+  <section class="hero2"><h1>ICT — Inner Circle Trader</h1><p>Time + Price + Liquidity.</p>
+    <div class="chips"><span class="chip"><b>9</b> Topics</span><span class="chip"><b>Time &amp; Price</b></span></div></section>
+  <div class="tree four">
+    <div class="folder-card ict"><div class="folder-head"><span>📘</span><h2>ICT Basics</h2><span class="count">2</span></div><ul><li><span class="num">1</span><a href="#i-what">What is ICT?</a></li><li><span class="num">2</span><a href="#i-killzones">Killzones</a></li></ul></div>
+    <div class="folder-card ict"><div class="folder-head"><span>💧</span><h2>Liquidity &amp; Manipulation</h2><span class="count">3</span></div><ul><li><span class="num">1</span><a href="#i-sweep">Liquidity Sweep</a></li><li><span class="num">2</span><a href="#i-judas">Judas Swing</a></li><li><span class="num">3</span><a href="#i-amd">Power of 3</a></li></ul></div>
+    <div class="folder-card ict"><div class="folder-head"><span>🎯</span><h2>Entry Models</h2><span class="count">2</span></div><ul><li><span class="num">1</span><a href="#i-ote">Optimal Trade Entry</a></li><li><span class="num">2</span><a href="#i-fvg-entry">FVG Entry</a></li></ul></div>
+    <div class="folder-card ict"><div class="folder-head"><span>🕐</span><h2>Time &amp; Price</h2><span class="count">2</span></div><ul><li><span class="num">1</span><a href="#i-midnight">Midnight Open</a></li><li><span class="num">2</span><a href="#i-silver">Silver Bullet</a></li></ul></div>
+  </div>
+  <div class="p-grid">
+    <article class="card ict" id="i-what"><div class="card-top"><span class="num">1</span><h3>What is ICT?</h3><span class="tag ict">Basics</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><rect x="30" y="50" width="70" height="55" rx="8" fill="#0b1424" stroke="#38bdf8" stroke-width="2"/><text x="65" y="82" text-anchor="middle" fill="#38bdf8" font-size="13" font-family="Segoe UI">Time</text><rect x="125" y="50" width="70" height="55" rx="8" fill="#0b1424" stroke="#22c55e" stroke-width="2"/><text x="160" y="82" text-anchor="middle" fill="#22c55e" font-size="13" font-family="Segoe UI">Price</text><rect x="220" y="50" width="70" height="55" rx="8" fill="#0b1424" stroke="#a78bfa" stroke-width="2"/><text x="255" y="82" text-anchor="middle" fill="#a78bfa" font-size="13" font-family="Segoe UI">Liquidity</text></svg></div><p>3 pillars: Time, Price, Liquidity — pure price action.</p><ul class="bullets"><li>No lagging indicators</li><li>Follows smart money</li></ul><div class="row"><span class="mini"><b>By:</b> Michael J. Huddleston</span></div></article>
+    <article class="card ict" id="i-killzones"><div class="card-top"><span class="num">2</span><h3>Killzones</h3><span class="tag ict">Basics</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="70" x2="300" y2="70" stroke="#9ca3af" stroke-width="1.5"/><rect x="25" y="45" width="55" height="25" rx="4" fill="#38bdf8" opacity="0.3" stroke="#38bdf8"/><text x="52" y="62" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="Segoe UI">Asia</text><rect x="95" y="45" width="70" height="25" rx="4" fill="#22c55e" opacity="0.3" stroke="#22c55e"/><text x="130" y="62" text-anchor="middle" fill="#22c55e" font-size="10" font-family="Segoe UI">London</text><rect x="180" y="45" width="80" height="25" rx="4" fill="#ef4444" opacity="0.3" stroke="#ef4444"/><text x="220" y="62" text-anchor="middle" fill="#ef4444" font-size="10" font-family="Segoe UI">New York</text></svg></div><p>Time windows where institutions move price.</p><ul class="bullets"><li>Asia builds range</li><li>London sweeps</li><li>NY moves big</li></ul><div class="row"><span class="mini"><b>Edge:</b> Time-based</span></div></article>
+    <article class="card ict" id="i-sweep"><div class="card-top"><span class="num">3</span><h3>Liquidity Sweep</h3><span class="tag ict">Manipulation</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="45" x2="220" y2="45" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/><text x="230" y="48" fill="#a78bfa" font-size="10" font-family="Segoe UI">liquidity</text><polyline points="30,90 70,55 100,70 140,50 170,30 190,65 220,80 250,100" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><circle cx="170" cy="30" r="4" fill="#ef4444"/></svg></div><p>Spike past high/low to trigger stops, then reverse.</p><ul class="bullets"><li>Stop hunt</li><li>Best in killzone</li></ul><div class="row"><span class="mini"><b>Use:</b> Reversal</span></div></article>
+    <article class="card ict" id="i-judas"><div class="card-top"><span class="num">4</span><h3>Judas Swing</h3><span class="tag ict">Manipulation</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="60" x2="300" y2="60" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/><polyline points="30,80 60,55 90,40 120,55 150,75 180,95 210,110" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><text x="60" y="30" fill="#ef4444" font-size="10" font-family="Segoe UI">trap</text></svg></div><p>False move early in session traps traders.</p><ul class="bullets"><li>First 30–60 min</li><li>Traps breakout traders</li></ul><div class="row"><span class="mini"><b>When:</b> Session open</span></div></article>
+    <article class="card ict" id="i-amd"><div class="card-top"><span class="num">5</span><h3>Power of 3 (AMD)</h3><span class="tag ict">Manipulation</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><rect x="25" y="55" width="70" height="25" fill="#38bdf8" opacity="0.25" stroke="#38bdf8"/><text x="60" y="72" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="Segoe UI">Accum.</text><polyline points="95,70 115,45 135,70" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><text x="115" y="35" text-anchor="middle" fill="#ef4444" font-size="10" font-family="Segoe UI">Manip.</text><polyline points="135,70 175,85 215,100 255,110" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><text x="230" y="100" text-anchor="middle" fill="#22c55e" font-size="10" font-family="Segoe UI">Distrib.</text></svg></div><p>Every session: Accumulate → Manipulate → Distribute.</p><ul class="bullets"><li>Wait for manipulation to finish</li><li>Then trade distribution</li></ul><div class="row"><span class="mini"><b>Also:</b> AMD</span></div></article>
+    <article class="card ict" id="i-ote"><div class="card-top"><span class="num">6</span><h3>Optimal Trade Entry</h3><span class="tag ict">Entry</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="30,100 80,60 110,75 160,30" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><rect x="160" y="45" width="120" height="20" fill="#a78bfa" opacity="0.35"/><text x="200" y="60" fill="#a78bfa" font-size="10" font-family="Segoe UI">OTE 0.62–0.79</text><polyline points="160,30 190,55 220,55 250,20" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/><polygon points="250,20 238,22 244,32" fill="#22c55e"/></svg></div><p>Fib retracement 0.62–0.79 of impulse — high-probability entry.</p><ul class="bullets"><li>62% / 70.5% / 79%</li><li>Combine with FVG/OB</li></ul><div class="row"><span class="mini"><b>Use:</b> Precision entry</span></div></article>
+    <article class="card ict" id="i-fvg-entry"><div class="card-top"><span class="num">7</span><h3>FVG Entry</h3><span class="tag ict">Entry</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><rect x="55" y="40" width="14" height="30" fill="#22c55e"/><rect x="105" y="15" width="14" height="40" fill="#22c55e"/><rect x="155" y="10" width="14" height="30" fill="#22c55e"/><rect x="48" y="30" width="130" height="10" fill="#a78bfa" opacity="0.4"/><text x="190" y="38" fill="#a78bfa" font-size="10" font-family="Segoe UI">FVG</text><polyline points="185,20 210,45 235,40 260,15" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/><polygon points="260,15 248,17 254,27" fill="#22c55e"/></svg></div><p>Enter when price returns to FVG.</p><ul class="bullets"><li>On 5m/15m</li><li>Stop below gap</li><li>Target next liquidity</li></ul><div class="row"><span class="mini"><b>Use:</b> Pullback entry</span></div></article>
+    <article class="card ict" id="i-midnight"><div class="card-top"><span class="num">8</span><h3>Midnight Open</h3><span class="tag ict">Time</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="60" x2="300" y2="60" stroke="#a78bfa" stroke-width="2" stroke-dasharray="5 4"/><text x="230" y="55" fill="#a78bfa" font-size="10" font-family="Segoe UI">00:00 NY</text><polyline points="40,80 80,50 120,70 160,40" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><text x="60" y="35" fill="#22c55e" font-size="10" font-family="Segoe UI">above = bullish</text></svg></div><p>00:00 NY price = daily bias separator.</p><ul class="bullets"><li>Above → bullish</li><li>Below → bearish</li></ul><div class="row"><span class="mini"><b>Time:</b> 00:00 NY</span></div></article>
+    <article class="card ict" id="i-silver"><div class="card-top"><span class="num">9</span><h3>Silver Bullet</h3><span class="tag ict">Time</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><rect x="110" y="30" width="90" height="65" fill="#38bdf8" opacity="0.25" stroke="#38bdf8"/><text x="155" y="25" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="Segoe UI">10–11 NY</text><polyline points="30,80 70,65 100,75 120,55 150,70 180,45 210,55 250,25" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polygon points="250,25 238,27 244,37" fill="#22c55e"/></svg></div><p>1-hour window (10–11 NY) — strong setup forms.</p><ul class="bullets"><li>10:00–11:00 NY</li><li>FVG + sweep combo</li></ul><div class="row"><span class="mini"><b>Window:</b> 1 hour</span></div></article>
+  </div>
+</div>
+
+<!-- ============ LIQUIDITY ============ -->
+<div class="page" id="page-liquidity">
+  <section class="hero2"><h1>Liquidity</h1><p>Where the market hunts stop-losses.</p>
+    <div class="chips"><span class="chip"><b>3</b> Concepts</span><span class="chip"><b>Sweep · Run · Pool</b></span></div></section>
+  <div class="tree three">
+    <div class="folder-card liq"><div class="folder-head"><span>💥</span><h2>Liquidity Sweep</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#l-sweep">Sweep — The Trap</a></li></ul></div>
+    <div class="folder-card liq"><div class="folder-head"><span>🏃</span><h2>Liquidity Run</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#l-run">Run — The Cascade</a></li></ul></div>
+    <div class="folder-card liq"><div class="folder-head"><span>🌊</span><h2>Liquidity Pool</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#l-pool">Pool — Where Orders Sit</a></li></ul></div>
+  </div>
+  <div class="p-grid">
+    <article class="card liq" id="l-sweep"><div class="card-top"><span class="num">1</span><h3>Liquidity Sweep</h3><span class="tag liq">Sweep</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="40" x2="230" y2="40" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/><text x="240" y="43" fill="#f59e0b" font-size="10" font-family="Segoe UI">equal highs</text><polyline points="25,95 55,60 80,72 110,55 140,62 165,28 180,60 215,80 250,105" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><circle cx="165" cy="28" r="4" fill="#ef4444"/><text x="140" y="20" fill="#ef4444" font-size="10" font-family="Segoe UI">sweep &amp; reject</text></svg></div><p>Spike past a high/low to trigger stops, then reverse.</p><ul class="bullets"><li>Spike above equal highs → reverse down</li><li>Spike below equal lows → reverse up</li><li>Best inside killzone</li></ul><div class="row"><span class="mini"><b>Also:</b> Stop hunt</span></div></article>
+    <article class="card liq" id="l-run"><div class="card-top"><span class="num">2</span><h3>Liquidity Run</h3><span class="tag liq">Run</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="30" y1="30" x2="290" y2="30" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="30" y1="50" x2="290" y2="50" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="30" y1="70" x2="290" y2="70" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 4"/><text x="295" y="33" fill="#f59e0b" font-size="9" font-family="Segoe UI">L1</text><text x="295" y="53" fill="#f59e0b" font-size="9" font-family="Segoe UI">L2</text><text x="295" y="73" fill="#f59e0b" font-size="9" font-family="Segoe UI">L3</text><polyline points="40,100 80,80 120,60 160,45 200,30 240,18 280,8" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polygon points="280,8 268,10 274,20" fill="#22c55e"/></svg></div><p>Price runs through multiple liquidity levels — strong trend.</p><ul class="bullets"><li>No meaningful pullback</li><li>Blasts through levels</li><li>News/session open trigger</li></ul><div class="row"><span class="mini"><b>Behavior:</b> Continuation</span></div></article>
+    <article class="card liq" id="l-pool"><div class="card-top"><span class="num">3</span><h3>Liquidity Pool</h3><span class="tag liq">Pool</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="30" y1="35" x2="110" y2="35" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/><text x="30" y="28" fill="#f59e0b" font-size="9" font-family="Segoe UI">equal highs</text><line x1="30" y1="90" x2="110" y2="90" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/><text x="30" y="105" fill="#f59e0b" font-size="9" font-family="Segoe UI">equal lows</text><line x1="130" y1="60" x2="210" y2="60" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/><text x="130" y="53" fill="#38bdf8" font-size="9" font-family="Segoe UI">round number</text><rect x="230" y="35" width="70" height="55" rx="6" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 3"/><text x="265" y="68" text-anchor="middle" fill="#a78bfa" font-size="9" font-family="Segoe UI">session high/low</text></svg></div><p>Cluster of pending orders — equal H/L, round numbers, session extremes.</p><ul class="bullets"><li>Equal H/L</li><li>Round numbers</li><li>Session highs/lows</li><li>Trendline touches</li></ul><div class="row"><span class="mini"><b>Also:</b> Liquidity magnet</span></div></article>
+  </div>
+</div>
+
+<!-- ============ TRENDLINE ============ -->
+<div class="page" id="page-trendline">
+  <section class="hero2"><h1>Trendline</h1><p>Dynamic support and resistance.</p>
+    <div class="chips"><span class="chip"><b>2</b> Types</span><span class="chip"><b>Dynamic S/R</b></span></div></section>
+  <div class="tree two">
+    <div class="folder-card trend"><div class="folder-head"><span>📈</span><h2>Bullish Trendline</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#t-bull">Bullish — Higher Lows</a></li></ul></div>
+    <div class="folder-card trend"><div class="folder-head"><span>📉</span><h2>Bearish Trendline</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#t-bear">Bearish — Lower Highs</a></li></ul></div>
+  </div>
+  <div class="p-grid">
+    <article class="card trend" id="t-bull"><div class="card-top"><span class="num">1</span><h3>Bullish Trendline</h3><span class="tag trend">Bullish</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="25,95 65,60 95,75 140,45 170,62 220,28 255,50 285,18" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><line x1="25" y1="100" x2="300" y2="32" stroke="#14b8a6" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="65" cy="60" r="3.5" fill="#14b8a6"/><circle cx="140" cy="45" r="3.5" fill="#14b8a6"/><circle cx="220" cy="28" r="3.5" fill="#14b8a6"/><text x="120" y="112" fill="#14b8a6" font-size="10" font-family="Segoe UI">higher lows → support</text></svg></div><p>Upward line connecting higher lows — dynamic support.</p><ul class="bullets"><li>2+ higher lows</li><li>Price above = bullish</li><li>Break below = weakness</li></ul><div class="row"><span class="mini"><b>Slope:</b> Upward</span><span class="mini"><b>Acts as:</b> Support</span></div></article>
+    <article class="card trend" id="t-bear"><div class="card-top"><span class="num">2</span><h3>Bearish Trendline</h3><span class="tag trend">Bearish</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="25,25 65,60 95,45 140,75 170,58 220,92 255,70 285,102" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><line x1="25" y1="20" x2="300" y2="88" stroke="#14b8a6" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="65" cy="60" r="3.5" fill="#14b8a6"/><circle cx="140" cy="75" r="3.5" fill="#14b8a6"/><circle cx="220" cy="92" r="3.5" fill="#14b8a6"/><text x="110" y="112" fill="#14b8a6" font-size="10" font-family="Segoe UI">lower highs → resistance</text></svg></div><p>Downward line connecting lower highs — dynamic resistance.</p><ul class="bullets"><li>2+ lower highs</li><li>Price below = bearish</li><li>Break above = reversal</li></ul><div class="row"><span class="mini"><b>Slope:</b> Downward</span><span class="mini"><b>Acts as:</b> Resistance</span></div></article>
+  </div>
+</div>
+
+<!-- ============ SUPPLY & DEMAND ============ -->
+<div class="page" id="page-supplydemand">
+  <section class="hero2"><h1>Supply &amp; Demand</h1><p>Where big players placed their orders.</p>
+    <div class="chips"><span class="chip"><b>2</b> Concepts</span><span class="chip"><b>Zone Trading</b></span></div></section>
+  <div class="tree two">
+    <div class="folder-card sd"><div class="folder-head"><span>📉</span><h2>Supply</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#sd-supply">Supply Zone — Sellers Wait</a></li></ul></div>
+    <div class="folder-card sd"><div class="folder-head"><span>📈</span><h2>Demand</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#sd-demand">Demand Zone — Buyers Wait</a></li></ul></div>
+  </div>
+  <div class="p-grid">
+    <article class="card sd" id="sd-supply"><div class="card-top"><span class="num">1</span><h3>Supply Zone</h3><span class="tag sd">Bearish</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><rect x="30" y="30" width="220" height="28" fill="#f97316" opacity="0.25"/><line x1="30" y1="30" x2="250" y2="30" stroke="#f97316" stroke-width="2" stroke-dasharray="4 3"/><line x1="30" y1="58" x2="250" y2="58" stroke="#f97316" stroke-width="2" stroke-dasharray="4 3"/><polyline points="30,90 70,60 110,75 160,55 200,30 230,80 270,105" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><polygon points="270,105 258,103 264,93" fill="#ef4444"/><text x="130" y="48" text-anchor="middle" fill="#f97316" font-size="10" font-family="Segoe UI">Supply Zone</text></svg></div><p>Area where sellers stepped in strongly — "ceiling". Price often rejects downward on retest.</p><ul class="bullets"><li>From strong drop base candle</li><li>Fresh zone = strongest</li><li>Sell on retest, stop above zone</li></ul><div class="row"><span class="mini"><b>Acts as:</b> Resistance</span></div></article>
+    <article class="card sd" id="sd-demand"><div class="card-top"><span class="num">2</span><h3>Demand Zone</h3><span class="tag sd">Bullish</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><rect x="30" y="62" width="220" height="28" fill="#f97316" opacity="0.25"/><line x1="30" y1="62" x2="250" y2="62" stroke="#f97316" stroke-width="2" stroke-dasharray="4 3"/><line x1="30" y1="90" x2="250" y2="90" stroke="#f97316" stroke-width="2" stroke-dasharray="4 3"/><polyline points="30,30 70,60 110,45 160,65 200,90 230,40 270,15" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polygon points="270,15 258,17 264,27" fill="#22c55e"/><text x="130" y="80" text-anchor="middle" fill="#f97316" font-size="10" font-family="Segoe UI">Demand Zone</text></svg></div><p>Area where buyers stepped in strongly — "floor". Price often bounces upward on retest.</p><ul class="bullets"><li>From strong rally base candle</li><li>Fresh zone = strongest</li><li>Buy on retest, stop below zone</li></ul><div class="row"><span class="mini"><b>Acts as:</b> Support</span></div></article>
+  </div>
+</div>
+
+<!-- ============ SUPPORT & RESISTANCE ============ -->
+<div class="page" id="page-supportresistance">
+  <section class="hero2"><h1>Support &amp; Resistance</h1><p>Horizontal floors and ceilings of price.</p>
+    <div class="chips"><span class="chip"><b>2</b> Concepts</span><span class="chip"><b>Key Levels</b></span></div></section>
+  <div class="tree two">
+    <div class="folder-card sr"><div class="folder-head"><span>🔽</span><h2>Support</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#sr-support">Support — The Floor</a></li></ul></div>
+    <div class="folder-card sr"><div class="folder-head"><span>🔼</span><h2>Resistance</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#sr-resistance">Resistance — The Ceiling</a></li></ul></div>
+  </div>
+  <div class="p-grid">
+    <article class="card sr" id="sr-support"><div class="card-top"><span class="num">1</span><h3>Support</h3><span class="tag sr">Bullish</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="85" x2="300" y2="85" stroke="#a855f7" stroke-width="3" stroke-dasharray="6 4"/><text x="245" y="78" fill="#a855f7" font-size="10" font-family="Segoe UI">Support</text><polyline points="30,30 70,75 110,45 150,80 190,50 230,75 270,40" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="75" r="4" fill="#22c55e"/><circle cx="150" cy="80" r="4" fill="#22c55e"/><circle cx="230" cy="75" r="4" fill="#22c55e"/></svg></div><p>Level where buyers repeatedly step in — price bounces up.</p><ul class="bullets"><li>2+ touches = valid</li><li>More touches = stronger</li><li>Break below = becomes resistance (flip)</li></ul><div class="row"><span class="mini"><b>Role:</b> Floor</span></div></article>
+    <article class="card sr" id="sr-resistance"><div class="card-top"><span class="num">2</span><h3>Resistance</h3><span class="tag sr">Bearish</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="35" x2="300" y2="35" stroke="#a855f7" stroke-width="3" stroke-dasharray="6 4"/><text x="230" y="28" fill="#a855f7" font-size="10" font-family="Segoe UI">Resistance</text><polyline points="30,90 70,45 110,75 150,40 190,70 230,45 270,80" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="45" r="4" fill="#ef4444"/><circle cx="150" cy="40" r="4" fill="#ef4444"/><circle cx="230" cy="45" r="4" fill="#ef4444"/></svg></div><p>Level where sellers repeatedly step in — price rejects downward.</p><ul class="bullets"><li>2+ touches = valid</li><li>More rejections = stronger</li><li>Break above = becomes support (flip)</li></ul><div class="row"><span class="mini"><b>Role:</b> Ceiling</span></div></article>
+  </div>
+</div>
+
+<!-- ============ SESSION TIMING ============ -->
+<div class="page" id="page-sessiontiming">
+  <section class="hero2"><h1>Session Timing</h1><p>Asia, London &amp; NY — Summer (DST) and Winter timings in IST.</p>
+    <div class="chips"><span class="chip"><b>3</b> Sessions</span><span class="chip"><b>DST Aware</b></span><span class="chip"><b>IST Times</b></span></div></section>
+  <div class="tree three">
+    <div class="folder-card sess"><div class="folder-head"><span>🌏</span><h2>Asian Session</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#st-asia">Asia Session</a></li></ul></div>
+    <div class="folder-card sess"><div class="folder-head"><span>🇬🇧</span><h2>London Session</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#st-london">London Session</a></li></ul></div>
+    <div class="folder-card sess"><div class="folder-head"><span>🇺🇸</span><h2>New York Session</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#st-ny">New York Session</a></li></ul></div>
+  </div>
+  <div class="p-grid">
+    <article class="card sess" id="st-asia"><div class="card-top"><span class="num">1</span><h3>Asian Session</h3><span class="tag sess">Asia</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><rect x="20" y="40" width="280" height="40" rx="6" fill="#0ea5e9" opacity="0.15" stroke="#0ea5e9" stroke-width="2"/><text x="160" y="65" text-anchor="middle" fill="#0ea5e9" font-size="13" font-family="Segoe UI">Asian Session (Tokyo · Sydney · HK)</text><text x="160" y="100" text-anchor="middle" fill="#9ca3af" font-size="11" font-family="Segoe UI">No DST — fixed year-round</text></svg></div><p>First session — builds the range that London will sweep.</p>
+      <table class="time-table"><tr><th>Market</th><th>Time (IST)</th></tr><tr><td><b>Tokyo</b></td><td>05:30 – 11:30</td></tr><tr><td><b>Sydney</b></td><td>03:00 – 09:00</td></tr><tr><td><b>Hong Kong</b></td><td>05:30 – 11:30</td></tr></table>
+      <ul class="bullets" style="margin-top:10px"><li>Quiet, low volatility</li><li>Builds Asian range (highs/lows)</li><li>London sweeps these highs/lows</li></ul><div class="row"><span class="mini"><b>DST:</b> None</span><span class="mini"><b>Volatility:</b> Low</span></div></article>
+    <article class="card sess" id="st-london"><div class="card-top"><span class="num">2</span><h3>London Session</h3><span class="tag sess">London</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><rect x="20" y="25" width="280" height="40" rx="6" fill="#22c55e" opacity="0.15" stroke="#22c55e" stroke-width="2"/><text x="160" y="50" text-anchor="middle" fill="#22c55e" font-size="13" font-family="Segoe UI">BST Summer (UTC+1)</text><rect x="20" y="70" width="280" height="40" rx="6" fill="#38bdf8" opacity="0.15" stroke="#38bdf8" stroke-width="2"/><text x="160" y="95" text-anchor="middle" fill="#38bdf8" font-size="13" font-family="Segoe UI">GMT Winter (UTC+0)</text></svg></div><p>Highest-volume session. Often sweeps Asian range, then delivers the real move.</p>
+      <table class="time-table"><tr><th>Period</th><th>Open</th><th>Close</th></tr><tr><td>Summer (BST) <span class="dst-pill summer">Summer</span></td><td><b>12:30 IST</b></td><td>21:00 IST</td></tr><tr><td>Winter (GMT) <span class="dst-pill winter">Winter</span></td><td><b>13:30 IST</b></td><td>22:00 IST</td></tr></table>
+      <ul class="bullets" style="margin-top:10px"><li>Killzone: first 3 hours after open</li><li>Often sweeps Asian highs/lows (Judas swing)</li><li>Big directional moves form here</li></ul><div class="row"><span class="mini"><b>DST:</b> BST / GMT</span><span class="mini"><b>Volatility:</b> Very High</span></div></article>
+    <article class="card sess" id="st-ny"><div class="card-top"><span class="num">3</span><h3>New York Session</h3><span class="tag sess">New York</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><rect x="20" y="25" width="280" height="40" rx="6" fill="#ef4444" opacity="0.15" stroke="#ef4444" stroke-width="2"/><text x="160" y="50" text-anchor="middle" fill="#ef4444" font-size="13" font-family="Segoe UI">EDT Summer (UTC-4)</text><rect x="20" y="70" width="280" height="40" rx="6" fill="#38bdf8" opacity="0.15" stroke="#38bdf8" stroke-width="2"/><text x="160" y="95" text-anchor="middle" fill="#38bdf8" font-size="13" font-family="Segoe UI">EST Winter (UTC-5)</text></svg></div><p>Overlaps London — highest liquidity. Major news drops here.</p>
+      <table class="time-table"><tr><th>Period</th><th>Open</th><th>Close</th></tr><tr><td>Summer (EDT) <span class="dst-pill summer">Summer</span></td><td><b>17:30 IST</b></td><td>02:30 IST</td></tr><tr><td>Winter (EST) <span class="dst-pill winter">Winter</span></td><td><b>18:30 IST</b></td><td>03:30 IST</td></tr></table>
+      <ul class="bullets" style="margin-top:10px"><li>Overlaps London ~2 hours → peak liquidity</li><li>News: FOMC, CPI, NFP during NY</li><li>Often reverses London's move</li></ul><div class="row"><span class="mini"><b>DST:</b> EDT / EST</span><span class="mini"><b>Volatility:</b> Very High</span></div></article>
+  </div>
+</div>
+
+<!-- ============ SESSION ALGORITHM ============ -->
+<div class="page" id="page-sessionalgo">
+  <section class="hero2"><h1>Session Algorithm</h1><p>Range → Manipulation → Distribution — the rhythm of every session.</p>
+    <div class="chips"><span class="chip"><b>3</b> Concepts</span><span class="chip"><b>AMD Pattern</b></span></div></section>
+  <div class="tree three">
+    <div class="folder-card algo"><div class="folder-head"><span>🌙</span><h2>Asian Range</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#sa-asian">Asian Range — Accumulation</a></li></ul></div>
+    <div class="folder-card algo"><div class="folder-head"><span>💥</span><h2>London Manipulation</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#sa-london">London — Manipulation</a></li></ul></div>
+    <div class="folder-card algo"><div class="folder-head"><span>🎯</span><h2>NY Distribution</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#sa-ny">New York — Distribution</a></li></ul></div>
+  </div>
+  <div class="p-grid">
+    <article class="card algo" id="sa-asian"><div class="card-top"><span class="num">1</span><h3>Asian Range — Accumulation</h3><span class="tag algo">Phase 1</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><rect x="25" y="50" width="270" height="30" fill="#0ea5e9" opacity="0.2" stroke="#0ea5e9" stroke-dasharray="4 3"/><line x1="25" y1="50" x2="295" y2="50" stroke="#0ea5e9" stroke-width="1.5"/><line x1="25" y1="80" x2="295" y2="80" stroke="#0ea5e9" stroke-width="1.5"/><polyline points="30,65 60,55 90,70 120,60 150,72 180,58 210,68 240,60 270,65" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"/><text x="160" y="40" text-anchor="middle" fill="#0ea5e9" font-size="11" font-family="Segoe UI">Accumulation — building liquidity</text></svg></div><p>Asian session = tight range. Big players quietly build positions. Range becomes London's target.</p><ul class="bullets"><li>Small candles, sideways</li><li>Creates Asian high &amp; low</li><li>Stops pile above high / below low</li><li>Do NOT trade breakouts here</li></ul><div class="row"><span class="mini"><b>Phase:</b> Accumulation</span><span class="mini"><b>Session:</b> Asia</span></div></article>
+    <article class="card algo" id="sa-london"><div class="card-top"><span class="num">2</span><h3>London — Manipulation</h3><span class="tag algo">Phase 2</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><line x1="20" y1="45" x2="300" y2="45" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="20" y1="85" x2="300" y2="85" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="4 3"/><text x="250" y="42" fill="#0ea5e9" font-size="9" font-family="Segoe UI">Asian high</text><text x="250" y="98" fill="#0ea5e9" font-size="9" font-family="Segoe UI">Asian low</text><polyline points="30,65 70,50 100,35 130,55 160,80 190,100 220,85 260,105 290,95" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="35" r="4" fill="#ef4444"/><text x="60" y="28" fill="#ef4444" font-size="10" font-family="Segoe UI">sweep Asian high = trap</text></svg></div><p>London open — price spikes above Asian high (or below low) to sweep stops (Judas swing), then reverses.</p><ul class="bullets"><li>Spike through Asian high/low = stop hunt</li><li>Retail breakout traders get trapped</li><li>Wait for reversal before entering</li><li>CHoCH / BOS confirms</li></ul><div class="row"><span class="mini"><b>Phase:</b> Manipulation</span><span class="mini"><b>Session:</b> London</span></div></article>
+    <article class="card algo" id="sa-ny"><div class="card-top"><span class="num">3</span><h3>New York — Distribution</h3><span class="tag algo">Phase 3</span></div><div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline points="25,40 60,70 100,55 140,80 180,60 220,90 260,105 295,110" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/><polygon points="295,110 283,108 289,98" fill="#22c55e"/><text x="160" y="35" text-anchor="middle" fill="#22c55e" font-size="11" font-family="Segoe UI">Distribution — real move delivered</text></svg></div><p>After manipulation, NY delivers the real directional move — distribution.</p><ul class="bullets"><li>Trending move — clean structure</li><li>News often accelerates (FOMC, CPI, NFP)</li><li>Trade in direction of move</li><li>Target next liquidity pool</li></ul><div class="row"><span class="mini"><b>Phase:</b> Distribution</span><span class="mini"><b>Session:</b> NY</span></div></article>
+  </div>
+</div>
+
+<!-- ============ RISK MANAGEMENT ============ -->
+<div class="page" id="page-riskmanagement">
+  <section class="hero2"><h1>Risk Management</h1><p>The #1 skill of profitable traders — protect capital first, profit follows.</p>
+    <div class="chips"><span class="chip"><b>2</b> Folders</span><span class="chip"><b>Capital Protection</b></span><span class="chip"><b>Mindset</b></span></div></section>
+  <div class="tree two">
+    <div class="folder-card risk">
+      <div class="folder-head"><span>💰</span><h2>Risk per Trade</h2><span class="count">4 topics</span></div>
+      <ul>
+        <li><span class="num">1</span><a href="#rm-riskpct">How Much to Risk per Trade</a></li>
+        <li><span class="num">2</span><a href="#rm-rrr">Risk–Reward Ratio (RRR)</a></li>
+        <li><span class="num">3</span><a href="#rm-lot">Position Sizing / Lot Size</a></li>
+        <li><span class="num">4</span><a href="#rm-limits">Daily &amp; Weekly Loss Limits</a></li>
+      </ul>
+    </div>
+    <div class="folder-card risk">
+      <div class="folder-head"><span>🧘</span><h2>Emotions &amp; Discipline</h2><span class="count">4 topics</span></div>
+      <ul>
+        <li><span class="num">1</span><a href="#rm-overtrading">No Overtrading</a></li>
+        <li><span class="num">2</span><a href="#rm-followplan">Follow the Plan</a></li>
+        <li><span class="num">3</span><a href="#rm-patience">Patience &amp; Discipline</a></li>
+        <li><span class="num">4</span><a href="#rm-journal">Journal Every Trade</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="p-grid">
+
+    <article class="card risk" id="rm-riskpct">
+      <div class="card-top"><span class="num">1</span><h3>How Much to Risk per Trade</h3><span class="tag risk">Capital</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <rect x="40" y="20" width="240" height="80" rx="8" fill="#0b1424" stroke="#1f2937" stroke-width="1.5"/>
+        <text x="160" y="40" text-anchor="middle" fill="#9ca3af" font-size="11" font-family="Segoe UI">Account = $10,000</text>
+        <rect x="40" y="80" width="240" height="8" fill="#22c55e"/>
+        <rect x="40" y="80" width="36" height="8" fill="#e11d48" opacity="0.85"/>
+        <text x="160" y="65" text-anchor="middle" fill="#e11d48" font-size="10" font-family="Segoe UI">Risk = 1–2% per trade max</text>
+      </svg></div>
+      <p>Risk a <b>fixed small % of your account per trade</b>. Standard rule: risk <b>1% to 2%</b> per trade (never more than 3%). This keeps drawdowns survivable and prevents one bad trade from wiping you out.</p>
+      <ul class="bullets">
+        <li>$10,000 account × 1% = $100 max loss per trade</li>
+        <li>Never risk more than 3% even if super confident</li>
+        <li>Small risk = more room for trades without tilt</li>
+        <li>If you lose 5 trades in a row at 1% → only 5% drawdown</li>
+      </ul>
+      <div class="row"><span class="mini"><b>Max risk:</b> 1–2%</span><span class="mini"><b>Hard cap:</b> 3%</span></div>
+    </article>
+
+    <article class="card risk" id="rm-rrr">
+      <div class="card-top"><span class="num">2</span><h3>Risk–Reward Ratio (RRR)</h3><span class="tag risk">Math</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <line x1="40" y1="70" x2="280" y2="70" stroke="#9ca3af" stroke-width="2"/>
+        <rect x="40" y="70" width="80" height="20" fill="#ef4444" opacity="0.8"/>
+        <rect x="120" y="20" width="160" height="50" fill="#22c55e" opacity="0.8"/>
+        <text x="80" y="105" text-anchor="middle" fill="#ef4444" font-size="10" font-family="Segoe UI">Risk</text>
+        <text x="200" y="45" text-anchor="middle" fill="#22c55e" font-size="11" font-family="Segoe UI">Reward (2×)</text>
+        <text x="160" y="18" text-anchor="middle" fill="#e5e7eb" font-size="11" font-family="Segoe UI">1 : 2 (minimum)</text>
+      </svg></div>
+      <p>The <b>Risk–Reward Ratio</b> compares what you risk to what you aim to win. Aim for <b>minimum 1:2</b> (risk $1 to make $2) and prefer <b>1:3</b> or higher for high-quality setups.</p>
+      <ul class="bullets">
+        <li>1:2 → with 40% win rate you're still profitable</li>
+        <li>1:3 → only need 33% win rate to break even</li>
+        <li>Never take a trade with RRR below 1:1.5</li>
+        <li>Move stop to breakeven once price reaches 1:1</li>
+      </ul>
+      <div class="row"><span class="mini"><b>Min:</b> 1:2</span><span class="mini"><b>Best:</b> 1:3+</span></div>
+    </article>
+
+    <article class="card risk" id="rm-lot">
+      <div class="card-top"><span class="num">3</span><h3>Position Sizing / Lot Size</h3><span class="tag risk">Formula</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <rect x="20" y="20" width="280" height="80" rx="8" fill="#0b1424" stroke="#e11d48" stroke-width="1.5"/>
+        <text x="160" y="45" text-anchor="middle" fill="#e11d48" font-size="11" font-family="Segoe UI">Lot = (Account × Risk%) ÷ (SL × PipValue)</text>
+        <text x="160" y="70" text-anchor="middle" fill="#9ca3af" font-size="10" font-family="Segoe UI">e.g. ($10,000 × 1%) ÷ (20 pips × $10)</text>
+        <text x="160" y="90" text-anchor="middle" fill="#22c55e" font-size="11" font-family="Segoe UI">= 0.5 lots</text>
+      </svg></div>
+      <p><b>Position sizing</b> decides how many lots you trade so that hitting your stop loss costs exactly your planned % risk. Never guess lot size — always calculate.</p>
+      <ul class="bullets">
+        <li>Risk $ = Account × Risk%</li>
+        <li>Lot size = Risk $ ÷ (Stop Loss pips × Pip Value)</li>
+        <li>For gold/crypto, pip value differs — use a calculator</li>
+        <li>Adjust lot size for every trade based on SL distance</li>
+      </ul>
+      <div class="row"><span class="mini"><b>Risk $ =</b> Account × %</span><span class="mini"><b>Lot =</b> Risk ÷ (SL × PV)</span></div>
+    </article>
+
+    <article class="card risk" id="rm-limits">
+      <div class="card-top"><span class="num">4</span><h3>Daily &amp; Weekly Loss Limits</h3><span class="tag risk">Stop Rules</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <line x1="30" y1="90" x2="290" y2="90" stroke="#9ca3af" stroke-width="1.5"/>
+        <line x1="30" y1="60" x2="290" y2="60" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="240" y="55" fill="#e11d48" font-size="10" font-family="Segoe UI">Daily limit -3%</text>
+        <polyline points="30,80 80,70 130,75 180,50 230,95 280,110" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="230" cy="95" r="5" fill="#e11d48"/>
+        <text x="170" y="118" fill="#e11d48" font-size="10" font-family="Segoe UI">STOP trading for the day</text>
+      </svg></div>
+      <p>Set a <b>maximum daily loss</b> (e.g. 3%) and <b>weekly loss</b> (e.g. 6%). Once you hit it, <b>stop trading and walk away</b>. This protects you from revenge trading and emotional blowups.</p>
+      <ul class="bullets">
+        <li>Daily max loss: 2–3% of account</li>
+        <li>Weekly max loss: 5–6% of account</li>
+        <li>Hit the limit → close platform, no exceptions</li>
+        <li>Also set a daily profit target — lock gains</li>
+      </ul>
+      <div class="row"><span class="mini"><b>Daily:</b> 3% stop</span><span class="mini"><b>Weekly:</b> 6% stop</span></div>
+    </article>
+
+    <article class="card risk" id="rm-overtrading">
+      <div class="card-top"><span class="num">5</span><h3>No Overtrading</h3><span class="tag risk">Psychology</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <rect x="30" y="20" width="80" height="60" rx="6" fill="#22c55e" opacity="0.2" stroke="#22c55e"/>
+        <text x="70" y="50" text-anchor="middle" fill="#22c55e" font-size="10" font-family="Segoe UI">1–3</text>
+        <text x="70" y="68" text-anchor="middle" fill="#22c55e" font-size="10" font-family="Segoe UI">good trades</text>
+        <rect x="130" y="20" width="80" height="60" rx="6" fill="#ef4444" opacity="0.2" stroke="#ef4444"/>
+        <text x="170" y="45" text-anchor="middle" fill="#ef4444" font-size="10" font-family="Segoe UI">10+</text>
+        <text x="170" y="65" text-anchor="middle" fill="#ef4444" font-size="10" font-family="Segoe UI">forced</text>
+        <text x="240" y="55" fill="#9ca3af" font-size="10" font-family="Segoe UI">= losses</text>
+      </svg></div>
+      <p><b>Overtrading</b> kills accounts. Taking too many trades, forcing setups, and chasing the market leads to low-quality entries and emotional decisions. Quality &gt; quantity — always.</p>
+      <ul class="bullets">
+        <li>Max 1–3 setups per day</li>
+        <li>No trade = also a trade (cash is a position)</li>
+        <li>Wait for A+ setups only</li>
+        <li>If you feel "must trade" → close platform</li>
+      </ul>
+      <div class="row"><span class="mini"><b>Rule:</b> 1–3 trades/day</span><span class="mini"><b>Quality:</b> A+ only</span></div>
+    </article>
+
+    <article class="card risk" id="rm-followplan">
+      <div class="card-top"><span class="num">6</span><h3>Follow the Plan</h3><span class="tag risk">Discipline</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <rect x="40" y="20" width="240" height="80" rx="8" fill="#0b1424" stroke="#e11d48" stroke-width="1.5"/>
+        <text x="160" y="42" text-anchor="middle" fill="#e11d48" font-size="11" font-family="Segoe UI">Trading Plan</text>
+        <text x="160" y="62" text-anchor="middle" fill="#e5e7eb" font-size="10" font-family="Segoe UI">1. Entry rules</text>
+        <text x="160" y="78" text-anchor="middle" fill="#e5e7eb" font-size="10" font-family="Segoe UI">2. Exit rules</text>
+        <text x="160" y="94" text-anchor="middle" fill="#e5e7eb" font-size="10" font-family="Segoe UI">3. Risk rules</text>
+      </svg></div>
+      <p>Have a <b>written trading plan</b> — entry rules, exit rules, risk rules. Follow it <b>exactly</b>, even when emotions push you to do otherwise. No plan = no trades.</p>
+      <ul class="bullets">
+        <li>Write your plan — don't keep it in your head</li>
+        <li>Only take trades that match the plan</li>
+        <li>No chasing, no FOMO, no impulse entries</li>
+        <li>Review plan weekly — tweak only after data</li>
+      </ul>
+      <div class="row"><span class="mini"><b>Rule:</b> Plan first</span><span class="mini"><b>Trade:</b> Plan only</span></div>
+    </article>
+
+    <article class="card risk" id="rm-patience">
+      <div class="card-top"><span class="num">7</span><h3>Patience &amp; Discipline</h3><span class="tag risk">Mindset</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <circle cx="160" cy="60" r="42" fill="#0b1424" stroke="#e11d48" stroke-width="2"/>
+        <line x1="160" y1="60" x2="160" y2="30" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>
+        <line x1="160" y1="60" x2="185" y2="75" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>
+        <text x="160" y="115" text-anchor="middle" fill="#9ca3af" font-size="10" font-family="Segoe UI">Wait for the setup</text>
+      </svg></div>
+      <p><b>Patience</b> is a superpower. Most of trading is waiting — waiting for the right setup, the right session, the right confirmation. Discipline is doing the boring thing consistently.</p>
+      <ul class="bullets">
+        <li>Wait for A+ setups — they come, you don't force them</li>
+        <li>Fear of missing out (FOMO) is the #1 killer</li>
+        <li>No revenge trading after a loss</li>
+        <li>Think in probabilities — every trade is just one sample</li>
+      </ul>
+      <div class="row"><span class="mini"><b>Key:</b> Patience</span><span class="mini"><b>Kill FOMO</b></div>
+    </article>
+
+    <article class="card risk" id="rm-journal">
+      <div class="card-top"><span class="num">8</span><h3>Journal Every Trade</h3><span class="tag risk">Review</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <rect x="50" y="20" width="220" height="90" rx="6" fill="#0b1424" stroke="#e11d48" stroke-width="1.5"/>
+        <line x1="70" y1="40" x2="250" y2="40" stroke="#38bdf8" stroke-width="1.5" opacity="0.6"/>
+        <line x1="70" y1="55" x2="250" y2="55" stroke="#38bdf8" stroke-width="1.5" opacity="0.6"/>
+        <line x1="70" y1="70" x2="250" y2="70" stroke="#38bdf8" stroke-width="1.5" opacity="0.6"/>
+        <line x1="70" y1="85" x2="250" y2="85" stroke="#38bdf8" stroke-width="1.5" opacity="0.6"/>
+        <text x="160" y="105" text-anchor="middle" fill="#e11d48" font-size="10" font-family="Segoe UI">Trade Journal</text>
+      </svg></div>
+      <p>A <b>trade journal</b> is where you write every trade — entry, exit, reason, emotions, result. Review it weekly to find patterns and improve. <b>What gets measured gets improved.</b></p>
+      <ul class="bullets">
+        <li>Note: date, pair, direction, setup, result</li>
+        <li>Write WHY you entered + your emotions</li>
+        <li>Review every weekend — find your edge</li>
+        <li>Screenshot before and after each trade</li>
+      </ul>
+      <div class="row"><span class="mini"><b>Do:</b> Every trade</span><span class="mini"><b>Review:</b> Weekly</span></div>
+    </article>
+
+  </div>
+</div>
+
+<!-- ============ PERSONAL STRATEGIES ============ -->
+<div class="page" id="page-strategies">
+  <section class="hero2"><h1>Personal Strategies</h1><p>7 complete, ready-to-trade strategies — each with entry, exit and diagram.</p>
+    <div class="chips"><span class="chip"><b>7</b> Strategies</span><span class="chip"><b>Full Setups</b></span><span class="chip"><b>Entry + SL + TP</b></span></div></section>
+  <div class="tree four">
+    <div class="folder-card strat"><div class="folder-head"><span>💥</span><h2>1. London/Asia Sweep</h2><span class="count">1</span></div><ul><li><span class="num">1</span><a href="#st-sweep">Asia sweep strategy</a></li></ul></div>
+    <div class="folder-card strat"><div class="folder-head"><span>📏</span><h2>2. Trendline Strategy</h2><span class="count">1</span></div><ul><li><span class="num">2</span><a href="#st-trend">Trendline bounce</a></li></ul></div>
+    <div class="folder-card strat"><div class="folder-head"><span>🧠</span><h2>3. SMC Strategy</h2><span class="count">1</span></div><ul><li><span class="num">3</span><a href="#st-smc">Order Block + FVG</a></li></ul></div>
+    <div class="folder-card strat"><div class="folder-head"><span>⚡</span><h2>4. ICT Strategy</h2><span class="count">1</span></div><ul><li><span class="num">4</span><a href="#st-ict">Killzone + OTE</a></li></ul></div>
+    <div class="folder-card strat"><div class="folder-head"><span>📉</span><h2>5. EMA Strategy</h2><span class="count">1</span></div><ul><li><span class="num">5</span><a href="#st-ema">EMA 9 + EMA 21</a></li></ul></div>
+    <div class="folder-card strat"><div class="folder-head"><span>📐</span><h2>6. S&amp;R Strategy</h2><span class="count">1</span></div><ul><li><span class="num">6</span><a href="#st-sr">Support/Resistance bounce</a></li></ul></div>
+    <div class="folder-card strat"><div class="folder-head"><span>⚖️</span><h2>7. S&amp;D Strategy</h2><span class="count">1</span></div><ul><li><span class="num">7</span><a href="#st-sd">Supply/Demand zone</a></li></ul></div>
+  </div>
+  <div class="p-grid">
+
+    <article class="card strat" id="st-sweep">
+      <div class="card-top"><span class="num">1</span><h3>London / Asia Sweep Strategy</h3><span class="tag strat">Sweep</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <line x1="20" y1="45" x2="300" y2="45" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <line x1="20" y1="85" x2="300" y2="85" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="250" y="42" fill="#0ea5e9" font-size="9" font-family="Segoe UI">Asian high</text>
+        <text x="250" y="98" fill="#0ea5e9" font-size="9" font-family="Segoe UI">Asian low</text>
+        <polyline points="30,65 70,50 100,35 130,55 160,80 190,100 220,85 260,105" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="100" cy="35" r="4" fill="#ef4444"/>
+        <text x="55" y="28" fill="#ef4444" font-size="10" font-family="Segoe UI">sweep Asian high = trap</text>
+        <circle cx="180" cy="90" r="4" fill="#22c55e"/>
+        <text x="170" y="112" fill="#22c55e" font-size="10" font-family="Segoe UI">entry after reversal</text>
+      </svg></div>
+      <p>Asia builds a range. London sweeps one side (Judas swing) to trap traders, then reverses and delivers the real move. Enter after the sweep is confirmed.</p>
+      <ul class="bullets">
+        <li><b>Session:</b> London (first 1–2 hours)</li>
+        <li><b>Entry:</b> after sweep + CHoCH on 5m</li>
+        <li><b>Stop:</b> beyond the sweep wick</li>
+        <li><b>Target:</b> opposite side of Asian range, then next liquidity</li>
+      </ul>
+      <div class="row"><span class="mini"><b>RRR:</b> 1:3+</span><span class="mini"><b>Win rate:</b> 55%</span></div>
+    </article>
+
+    <article class="card strat" id="st-trend">
+      <div class="card-top"><span class="num">2</span><h3>Trendline Strategy</h3><span class="tag strat">Bounce</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <polyline points="30,100 70,65 100,80 140,50 170,68 210,32 240,52 270,15" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+        <line x1="30" y1="105" x2="285" y2="22" stroke="#14b8a6" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <circle cx="70" cy="65" r="4" fill="#14b8a6"/>
+        <circle cx="140" cy="50" r="4" fill="#14b8a6"/>
+        <circle cx="210" cy="32" r="4" fill="#14b8a6"/>
+        <text x="90" y="115" fill="#14b8a6" font-size="10" font-family="Segoe UI">buy bounce on trendline</text>
+      </svg></div>
+      <p>In an uptrend, draw the line connecting higher lows. Price bounces off the trendline — enter long at the touch with stop just below, target the next high.</p>
+      <ul class="bullets">
+        <li><b>Trendline:</b> 2+ higher lows (bullish) or lower highs (bearish)</li>
+        <li><b>Entry:</b> at trendline touch + reversal candle (pin bar / engulfing)</li>
+        <li><b>Stop:</b> just beyond the trendline</li>
+        <li><b>Target:</b> previous high or next liquidity</li>
+      </ul>
+      <div class="row"><span class="mini"><b>RRR:</b> 1:2</span><span class="mini"><b>Confirms with:</b> reversal candle</span></div>
+    </article>
+
+    <article class="card strat" id="st-smc">
+      <div class="card-top"><span class="num">3</span><h3>SMC Strategy</h3><span class="tag strat">Order Block + FVG</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <rect x="45" y="65" width="75" height="30" fill="#a78bfa" opacity="0.3"/>
+        <line x1="45" y1="65" x2="120" y2="65" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="80" y="85" text-anchor="middle" fill="#a78bfa" font-size="9" font-family="Segoe UI">Order Block</text>
+        <polyline points="40,90 80,20 130,10 170,45 220,60 260,95" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="260,95 248,93 254,83" fill="#22c55e"/>
+        <line x1="170" y1="45" x2="260" y2="95" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="200" y="118" fill="#38bdf8" font-size="10" font-family="Segoe UI">pullback into OB/FVG then continuation</text>
+      </svg></div>
+      <p>Identify the Order Block (last opposite candle before impulse) + FVG (imbalance). Wait for price to return to the zone, then enter with trend direction.</p>
+      <ul class="bullets">
+        <li><b>Setup:</b> BOS confirms trend, then pullback</li>
+        <li><b>Entry:</b> inside Order Block or FVG</li>
+        <li><b>Stop:</b> below OB / FVG</li>
+        <li><b>Target:</b> next liquidity (prior high/low, equal highs)</li>
+      </ul>
+      <div class="row"><span class="mini"><b>RRR:</b> 1:3+</span><span class="mini"><b>Confirm with:</b> CHoCH or strong candle</span></div>
+    </article>
+
+    <article class="card strat" id="st-ict">
+      <div class="card-top"><span class="num">4</span><h3>ICT Strategy — Killzone + OTE</h3><span class="tag strat">Killzone + OTE</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <rect x="180" y="15" width="120" height="90" fill="#38bdf8" opacity="0.12" stroke="#38bdf8" stroke-dasharray="4 3"/>
+        <text x="240" y="105" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="Segoe UI">London Killzone</text>
+        <polyline points="30,90 70,70 100,80 140,55 170,35 200,50 230,30 260,15" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+        <rect x="170" y="45" width="90" height="20" fill="#a78bfa" opacity="0.35"/>
+        <text x="215" y="60" text-anchor="middle" fill="#a78bfa" font-size="9" font-family="Segoe UI">OTE 0.62–0.79</text>
+        <polygon points="260,15 248,17 254,27" fill="#22c55e"/>
+      </svg></div>
+      <p>Trade only inside a killzone (London 12:30–15:30 IST, or NY 17:30–20:30 IST). Wait for a liquidity sweep, then enter on the OTE retracement (0.62–0.79 fib).</p>
+      <ul class="bullets">
+        <li><b>Time:</b> killzone only (first 3 hours)</li>
+        <li><b>Entry:</b> OTE retracement after sweep</li>
+        <li><b>Stop:</b> below impulse low</li>
+        <li><b>Target:</b> next liquidity pool</li>
+      </ul>
+      <div class="row"><span class="mini"><b>RRR:</b> 1:3</span><span class="mini"><b>Time-based:</b> killzone only</span></div>
+    </article>
+
+    <article class="card strat" id="st-ema">
+      <div class="card-top"><span class="num">5</span><h3>EMA Strategy — 9 + 21 Crossover</h3><span class="tag strat">EMA 9 / 21</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <polyline points="30,95 70,80 110,70 150,55 190,40 230,25 270,15" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+        <path d="M30,90 Q100,85 150,70 T270,20" fill="none" stroke="#38bdf8" stroke-width="2"/>
+        <path d="M30,100 Q100,95 150,80 T270,30" fill="none" stroke="#a78bfa" stroke-width="2"/>
+        <text x="40" y="115" fill="#38bdf8" font-size="10" font-family="Segoe UI">EMA 9 (fast)</text>
+        <text x="210" y="115" fill="#a78bfa" font-size="10" font-family="Segoe UI">EMA 21 (slow)</text>
+        <circle cx="150" cy="70" r="4" fill="#22c55e"/>
+        <text x="155" y="60" fill="#22c55e" font-size="9" font-family="Segoe UI">crossover = entry</text>
+      </svg></div>
+      <p>Use two EMAs: <b>EMA 9 (fast)</b> and <b>EMA 21 (slow)</b>. When EMA 9 crosses above EMA 21 and price is above both → long. When EMA 9 crosses below EMA 21 and price is below both → short.</p>
+      <ul class="bullets">
+        <li><b>Entry:</b> EMA 9 crosses EMA 21 + price confirms</li>
+        <li><b>Stop:</b> below recent swing low (long) / above swing high (short)</li>
+        <li><b>Target:</b> 1:2 RRR or next structure level</li>
+        <li><b>Timeframe:</b> 15m or 1H for fewer false signals</li>
+      </ul>
+      <div class="row"><span class="mini"><b>RRR:</b> 1:2</span><span class="mini"><b>Trend-following</b></span></div>
+    </article>
+
+    <article class="card strat" id="st-sr">
+      <div class="card-top"><span class="num">6</span><h3>Support / Resistance Strategy</h3><span class="tag strat">Level Bounce</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <line x1="20" y1="85" x2="300" y2="85" stroke="#a855f7" stroke-width="3" stroke-dasharray="6 4"/>
+        <text x="245" y="78" fill="#a855f7" font-size="10" font-family="Segoe UI">Support</text>
+        <polyline points="30,30 70,70 110,45 150,80 190,50 230,75 270,40" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="150" cy="80" r="5" fill="#a855f7"/>
+        <text x="155" y="102" fill="#a855f7" font-size="10" font-family="Segoe UI">entry on bounce</text>
+      </svg></div>
+      <p>Identify major support (floor) and resistance (ceiling) levels. Trade the bounce at the level with a tight stop just beyond it, targeting the opposite level.</p>
+      <ul class="bullets">
+        <li><b>Support bounce:</b> buy with stop below level, target resistance</li>
+        <li><b>Resistance rejection:</b> sell with stop above level, target support</li>
+        <li><b>Confirmation:</b> pin bar / engulfing at the level</li>
+        <li><b>Flip zone:</b> broken support becomes new resistance</li>
+      </ul>
+      <div class="row"><span class="mini"><b>RRR:</b> 1:2</span><span class="mini"><b>Best at:</b> 3+ touches</span></div>
+    </article>
+
+    <article class="card strat" id="st-sd">
+      <div class="card-top"><span class="num">7</span><h3>Supply / Demand Strategy</h3><span class="tag strat">Zone Trade</span></div>
+      <div class="pattern-box"><svg viewBox="0 0 320 120" preserveAspectRatio="none">
+        <rect x="30" y="62" width="220" height="28" fill="#f97316" opacity="0.25"/>
+        <line x1="30" y1="62" x2="250" y2="62" stroke="#f97316" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="30" y1="90" x2="250" y2="90" stroke="#f97316" stroke-width="2" stroke-dasharray="4 3"/>
+        <polyline points="30,30 70,60 110,45 160,70 200,90 230,40 270,15" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+        <text x="130" y="80" text-anchor="middle" fill="#f97316" font-size="10" font-family="Segoe UI">Demand Zone</text>
+        <circle cx="200" cy="90" r="4" fill="#22c55e"/>
+        <text x="180" y="110" fill="#22c55e" font-size="10" font-family="Segoe UI">entry at zone retest</text>
+      </svg></div>
+      <p>Mark the strongest <b>demand zones</b> (where buyers pushed price up sharply) and <b>supply zones</b> (where sellers pushed price down sharply). Trade the retest from those zones.</p>
+      <ul class="bullets">
+        <li><b>Bullish:</b> price returns to demand zone → buy, stop below, target next supply</li>
+        <li><b>Bearish:</b> price returns to supply zone → sell, stop above, target next demand</li>
+        <li><b>Fresh zone:</b> untested = strongest</li>
+        <li><b>Confluence:</b> FVG, OB, round number adds strength</li>
+      </ul>
+      <div class="row"><span class="mini"><b>RRR:</b> 1:3+</span><span class="mini"><b>Best:</b> Fresh zone</span></div>
+    </article>
+
+  </div>
+</div>
+
+<!-- ============ TOOLS ============ -->
+<div class="page" id="page-tools">
+  <section class="hero2"><h1>Tools &amp; Calculators</h1><p>Live calculators for trading and India tax needs.</p>
+    <div class="chips"><span class="chip"><b>3</b> Tools</span><span class="chip"><b>Live</b></span><span class="chip"><b>Offline</b></span></div></section>
+  <div class="tool-wrap">
+    <div class="tool-box">
+      <div class="tool-head"><span class="ic">🧮</span><h3>Standard Calculator</h3></div>
+      <div class="calc-display"><div class="calc-expr" id="calcExpr">&nbsp;</div><div class="calc-result" id="calcResult">0</div></div>
+      <div class="calc-grid">
+        <button class="calc-btn clr" onclick="calcInput('C')">C</button>
+        <button class="calc-btn" onclick="calcInput('±')">±</button>
+        <button class="calc-btn" onclick="calcInput('%')">%</button>
+        <button class="calc-btn op" onclick="calcInput('÷')">÷</button>
+        <button class="calc-btn" onclick="calcInput('7')">7</button>
+        <button class="calc-btn" onclick="calcInput('8')">8</button>
+        <button class="calc-btn" onclick="calcInput('9')">9</button>
+        <button class="calc-btn op" onclick="calcInput('×')">×</button>
+        <button class="calc-btn" onclick="calcInput('4')">4</button>
+        <button class="calc-btn" onclick="calcInput('5')">5</button>
+        <button class="calc-btn" onclick="calcInput('6')">6</button>
+        <button class="calc-btn op" onclick="calcInput('−')">−</button>
+        <button class="calc-btn" onclick="calcInput('1')">1</button>
+        <button class="calc-btn" onclick="calcInput('2')">2</button>
+        <button class="calc-btn" onclick="calcInput('3')">3</button>
+        <button class="calc-btn op" onclick="calcInput('+')">+</button>
+        <button class="calc-btn" onclick="calcInput('0')">0</button>
+        <button class="calc-btn" onclick="calcInput('.')">.</button>
+        <button class="calc-btn" onclick="calcInput('⌫')">⌫</button>
+        <button class="calc-btn eq" onclick="calcInput('=')">=</button>
+      </div>
+      <div class="tool-note">Keyboard works too — numbers, + - * / Enter. Esc clears, Backspace deletes.</div>
+    </div>
+    <div class="tool-box">
+      <div class="tool-head"><span class="ic">％</span><h3>Percentage Calculator</h3></div>
+      <div class="tabs">
+        <button class="tab active" onclick="pctTab(this,'pct1')">X% of Y</button>
+        <button class="tab" onclick="pctTab(this,'pct2')">X is __% of Y</button>
+        <button class="tab" onclick="pctTab(this,'pct3')">% change</button>
+        <button class="tab" onclick="pctTab(this,'pct4')">Add/remove %</button>
+      </div>
+      <div id="pct1" class="pct-panel">
+        <div class="field"><label>Percentage (%)</label><input type="number" id="p1x" placeholder="e.g. 15"></div>
+        <div class="field"><label>Of number</label><input type="number" id="p1y" placeholder="e.g. 2000"></div>
+        <button class="btn-accent" onclick="calcPct1()">Calculate</button>
+        <div class="calc-out"><div class="lab">Result</div><div class="val" id="p1out">—</div></div>
+      </div>
+      <div id="pct2" class="pct-panel" style="display:none">
+        <div class="field"><label>First number (X)</label><input type="number" id="p2x" placeholder="e.g. 50"></div>
+        <div class="field"><label>Second number (Y)</label><input type="number" id="p2y" placeholder="e.g. 200"></div>
+        <button class="btn-accent" onclick="calcPct2()">Calculate</button>
+        <div class="calc-out"><div class="lab">X is __% of Y</div><div class="val accent" id="p2out">—</div></div>
+      </div>
+      <div id="pct3" class="pct-panel" style="display:none">
+        <div class="field"><label>From (old value)</label><input type="number" id="p3a" placeholder="e.g. 100"></div>
+        <div class="field"><label>To (new value)</label><input type="number" id="p3b" placeholder="e.g. 125"></div>
+        <button class="btn-accent" onclick="calcPct3()">Calculate</button>
+        <div class="calc-out"><div class="lab">Change</div><div class="val" id="p3out">—</div></div>
+      </div>
+      <div id="pct4" class="pct-panel" style="display:none">
+        <div class="field"><label>Number</label><input type="number" id="p4n" placeholder="e.g. 1000"></div>
+        <div class="field"><label>Percentage (%)</label><input type="number" id="p4p" placeholder="e.g. 18"></div>
+        <button class="btn-accent" onclick="calcPct4('add')">Add %</button>
+        <button class="btn-accent" style="margin-top:8px;background:linear-gradient(135deg,var(--red),#b91c1c)" onclick="calcPct4('sub')">Remove %</button>
+        <div class="calc-out"><div class="lab">Result</div><div class="val" id="p4out">—</div></div>
+      </div>
+    </div>
+    <div class="tool-box">
+      <div class="tool-head"><span class="ic">🇮🇳</span><h3>Tax Calculator (India)</h3></div>
+      <div class="tabs">
+        <button class="tab active" onclick="taxTab(this,'taxCrypto')">Crypto Tax</button>
+        <button class="tab" onclick="taxTab(this,'taxIncome')">Income Tax</button>
+      </div>
+      <div id="taxCrypto" class="tax-panel">
+        <div class="field"><label>Total crypto gains (₹) — profit only</label><input type="number" id="tcGain" placeholder="e.g. 100000"></div>
+        <div class="field"><label>Total sale value (₹) — for 1% TDS</label><input type="number" id="tcSale" placeholder="e.g. 500000"></div>
+        <button class="btn-accent" onclick="calcCrypto()">Calculate</button>
+        <div class="calc-out">
+          <div class="lab">30% Tax on gains</div><div class="val red" id="tcTax">—</div>
+          <div class="lab" style="margin-top:8px">1% TDS on sale value</div><div class="val accent" id="tcTds">—</div>
+          <div class="lab" style="margin-top:8px">Net after tax + TDS</div><div class="val" id="tcNet">—</div>
+        </div>
+        <div class="tool-note">Indian crypto rules (FY 2024-25): 30% flat tax + 1% TDS. Verify with a CA before filing.</div>
+      </div>
+      <div id="taxIncome" class="tax-panel" style="display:none">
+        <div class="field"><label>Annual income (₹)</label><input type="number" id="tiInc" placeholder="e.g. 1200000"></div>
+        <div class="field"><label>Regime</label>
+          <select id="tiReg">
+            <option value="new">New Regime (default)</option>
+            <option value="old">Old Regime</option>
+          </select>
+        </div>
+        <button class="btn-accent" onclick="calcIncome()">Calculate</button>
+        <div class="calc-out">
+          <div class="lab">Tax payable</div><div class="val red" id="tiTax">—</div>
+          <div class="lab" style="margin-top:8px">Effective rate</div><div class="val accent" id="tiRate">—</div>
+          <div class="lab" style="margin-top:8px">Net income (after tax)</div><div class="val" id="tiNet">—</div>
+        </div>
+        <div class="tool-note">Simplified FY 2024-25 slabs. Not financial advice — consult a CA.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="disc">⚠️ <b>Disclaimer:</b> Educational content only — not financial advice. Tax calculators are approximate — verify with a CA. Trading involves risk.</div>
+  <div>© Trading Academy — Community Learning Portal</div>
+</footer>
+
+<script>
+  const pages = {
+    home: { pill: 'Home' },
+    candlestick: { pill: 'Section 1 — Candlestick Patterns' },
+    chart: { pill: 'Section 2 — Chart Patterns' },
+    smc: { pill: 'Section 3 — Smart Money Concepts' },
+    ict: { pill: 'Section 4 — ICT Concepts' },
+    liquidity: { pill: 'Section 5 — Liquidity' },
+    trendline: { pill: 'Section 6 — Trendline' },
+    supplydemand: { pill: 'Section 7 — Supply & Demand' },
+    supportresistance: { pill: 'Section 8 — Support & Resistance' },
+    sessiontiming: { pill: 'Section 9 — Session Timing' },
+    sessionalgo: { pill: 'Section 10 — Session Algorithm' },
+    riskmanagement: { pill: 'Section 11 — Risk Management' },
+    strategies: { pill: 'Section 12 — Personal Strategies' },
+    tools: { pill: 'Tools & Calculators' }
+  };
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.getElementById('navPill').textContent = pages[name].pill;
+    document.getElementById('backBtn').style.display = (name === 'home') ? 'none' : 'inline-block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  let calcState = { current: '0', expression: '', justEval: false };
+  function calcRender(){
+    document.getElementById('calcResult').textContent = calcState.current;
+    document.getElementById('calcExpr').innerHTML = calcState.expression || '&nbsp;';
+  }
+  function calcInput(k){
+    const c = calcState;
+    if(k === 'C'){ c.current='0'; c.expression=''; c.justEval=false; calcRender(); return; }
+    if(k === '⌫'){
+      if(c.justEval){ c.current='0'; c.justEval=false; }
+      else c.current = c.current.length>1 ? c.current.slice(0,-1) : '0';
+      calcRender(); return;
+    }
+    if(k === '±'){ c.current = c.current.startsWith('-') ? c.current.slice(1) : '-'+c.current; calcRender(); return; }
+    if(k === '%'){ try{ c.current = String(parseFloat(c.current)/100); calcRender(); }catch(e){} return; }
+    if(k === '='){
+      try{
+        const expr = (c.expression + c.current).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+        const res = eval(expr);
+        c.expression = c.expression + c.current + ' =';
+        c.current = isFinite(res) ? String(parseFloat(res.toFixed(10))) : 'Error';
+        c.justEval = true; calcRender();
+      }catch(e){ c.current='Error'; calcRender(); }
+      return;
+    }
+    if(['+','−','×','÷'].includes(k)){
+      if(c.justEval){ c.expression = c.current + ' ' + k + ' '; c.current='0'; c.justEval=false; }
+      else if(!c.expression.endsWith(' ')){ c.expression += c.current + ' ' + k + ' '; c.current = '0'; }
+      calcRender(); return;
+    }
+    if(c.justEval){ c.expression=''; c.justEval=false; c.current='0'; }
+    if(k === '.'){ if(!c.current.includes('.')) c.current += '.'; }
+    else { c.current = (c.current === '0') ? k : c.current + k; }
+    calcRender();
+  }
+  document.addEventListener('keydown', e => {
+    if(!document.getElementById('page-tools').classList.contains('active')) return;
+    if(/[0-9]/.test(e.key)) calcInput(e.key);
+    else if(e.key === '.') calcInput('.');
+    else if(e.key === '+') calcInput('+');
+    else if(e.key === '-') calcInput('−');
+    else if(e.key === '*') calcInput('×');
+    else if(e.key === '/') calcInput('÷');
+    else if(e.key === 'Enter') calcInput('=');
+    else if(e.key === 'Backspace') calcInput('⌫');
+    else if(e.key === 'Escape') calcInput('C');
+  });
+  calcRender();
+
+  function pctTab(btn, id){
+    document.querySelectorAll('.pct-panel').forEach(p=>p.style.display='none');
+    document.querySelectorAll('#page-tools .tab').forEach(t=>{
+      if(t.closest('.tool-box').querySelector('.pct-panel')) t.classList.remove('active');
+    });
+    document.getElementById(id).style.display='block';
+    btn.classList.add('active');
+  }
+  function fmt(n){ return isFinite(n) ? n.toLocaleString('en-IN',{maximumFractionDigits:2}) : '—'; }
+  function calcPct1(){
+    const x = parseFloat(document.getElementById('p1x').value);
+    const y = parseFloat(document.getElementById('p1y').value);
+    const out = document.getElementById('p1out');
+    if(isNaN(x) || isNaN(y)){ out.textContent='Enter both values'; return; }
+    out.textContent = fmt((x/100)*y);
+  }
+  function calcPct2(){
+    const x = parseFloat(document.getElementById('p2x').value);
+    const y = parseFloat(document.getElementById('p2y').value);
+    const out = document.getElementById('p2out');
+    if(isNaN(x) || isNaN(y) || y===0){ out.textContent='Enter valid values'; return; }
+    out.textContent = fmt((x/y)*100) + ' %';
+  }
+  function calcPct3(){
+    const a = parseFloat(document.getElementById('p3a').value);
+    const b = parseFloat(document.getElementById('p3b').value);
+    const out = document.getElementById('p3out');
+    if(isNaN(a) || isNaN(b) || a===0){ out.textContent='Enter valid values'; return; }
+    const change = ((b-a)/a)*100;
+    out.textContent = (change>=0?'+':'') + fmt(change) + ' %';
+    out.className = 'val ' + (change>=0?'':'red');
+  }
+  function calcPct4(mode){
+    const n = parseFloat(document.getElementById('p4n').value);
+    const p = parseFloat(document.getElementById('p4p').value);
+    const out = document.getElementById('p4out');
+    if(isNaN(n) || isNaN(p)){ out.textContent='Enter both values'; return; }
+    const res = mode==='add' ? n*(1+p/100) : n*(1-p/100);
+    out.textContent = fmt(res);
+    out.className = 'val';
+  }
+
+  function taxTab(btn, id){
+    document.querySelectorAll('.tax-panel').forEach(p=>p.style.display='none');
+    document.querySelectorAll('#page-tools .tab').forEach(t=>{
+      if(t.closest('.tool-box').querySelector('.tax-panel')) t.classList.remove('active');
+    });
+    document.getElementById(id).style.display='block';
+    btn.classList.add('active');
+  }
+  function calcCrypto(){
+    const gain = parseFloat(document.getElementById('tcGain').value) || 0;
+    const sale = parseFloat(document.getElementById('tcSale').value) || 0;
+    const tax = gain * 0.30;
+    const tds = sale * 0.01;
+    const net = gain - tax - tds;
+    document.getElementById('tcTax').textContent = '₹ ' + fmt(tax);
+    document.getElementById('tcTds').textContent = '₹ ' + fmt(tds);
+    document.getElementById('tcNet').textContent = '₹ ' + fmt(net);
+  }
+  function calcIncome(){
+    const inc = parseFloat(document.getElementById('tiInc').value) || 0;
+    const reg = document.getElementById('tiReg').value;
+    let tax = 0;
+    if(reg === 'new'){
+      if(inc > 300000) tax += (Math.min(inc,700000)-300000)*0.05;
+      if(inc > 700000) tax += (Math.min(inc,1000000)-700000)*0.10;
+      if(inc > 1000000) tax += (Math.min(inc,1200000)-1000000)*0.15;
+      if(inc > 1200000) tax += (Math.min(inc,1500000)-1200000)*0.20;
+      if(inc > 1500000) tax += (inc-1500000)*0.30;
+      if(inc <= 700000) tax = 0;
+    } else {
+      if(inc > 250000) tax += (Math.min(inc,500000)-250000)*0.05;
+      if(inc > 500000) tax += (Math.min(inc,1000000)-500000)*0.20;
+      if(inc > 1000000) tax += (inc-1000000)*0.30;
+      if(inc <= 500000) tax = 0;
+    }
+    tax += tax * 0.04;
+    const rate = inc>0 ? (tax/inc)*100 : 0;
+    document.getElementById('tiTax').textContent = '₹ ' + fmt(tax);
+    document.getElementById('tiRate').textContent = fmt(rate) + ' %';
+    document.getElementById('tiNet').textContent = '₹ ' + fmt(inc - tax);
+  }
+</script>
+
+</body>
+</html>
